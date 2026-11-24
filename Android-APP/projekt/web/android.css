@@ -1,0 +1,27 @@
+/* DEVinDEV Authenticator · Anpassungen für die Android-App (ergänzt style.css) */
+html, body { -webkit-tap-highlight-color: transparent; overscroll-behavior-y: contain; }
+body[data-plattform="android"] { font-size: 15px; }
+body[data-plattform="android"] main { padding: 0 0 72px; }
+/* Verbindungen (OAuth zu MCP-Servern) braucht Netz und Chrome-Anmeldefenster: auf Android ausgeblendet */
+body[data-plattform="android"] #reiter [data-reiter="verbindungen"] { display: none; }
+/* Größere Tippflächen */
+body[data-plattform="android"] .icon { width: 42px; height: 42px; }
+body[data-plattform="android"] .icon.nackt { width: 40px; height: 40px; }
+body[data-plattform="android"] .kopf-icon { width: 40px; height: 40px; }
+body[data-plattform="android"] .griff { width: 30px; height: 40px; }
+body[data-plattform="android"] .zweit { padding: 9px 13px; }
+body[data-plattform="android"] input, body[data-plattform="android"] select { padding: 11px 12px; font-size: 16px; }
+body[data-plattform="android"] .schloss .pw input { height: 52px; font-size: 16px; }
+body[data-plattform="android"] .bestaetigen { height: 50px; min-width: 160px; }
+body[data-plattform="android"] .code { font-size: 25px; }
+body[data-plattform="android"] .kopf { gap: 8px; padding: 10px 8px 10px 12px; }
+body[data-plattform="android"] .kopf h1 { font-size: 17px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 420px) {
+  body[data-plattform="android"] .kopf h1 { font-size: 15.5px; }
+  body[data-plattform="android"] .kopf-icon { width: 36px; height: 36px; }
+  body[data-plattform="android"] .logo { width: 32px; height: 32px; }
+}
+@media (max-width: 370px) {
+  body[data-plattform="android"] .code { font-size: 21px; }
+  body[data-plattform="android"] .kopf h1 span { display: none; }
+}

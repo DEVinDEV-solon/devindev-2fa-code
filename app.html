@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="de" data-thema="system">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DEVinDEV Authenticator</title>
+<link rel="icon" href="favicon.ico">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-ansicht="voll">
+<header class="kopf">
+  <span class="logo"><img src="logo64.jpg" alt=""></span>
+  <h1>DEVinDEV <span>Authenticator</span></h1>
+  <div class="kopf-knoepfe">
+    <button id="thema" class="kopf-icon" type="button" title="Erscheinungsbild" aria-label="Erscheinungsbild wechseln"></button>
+    <button id="sperren" class="kopf-icon" type="button" hidden title="Jetzt sperren" aria-label="Jetzt sperren"></button>
+    <button id="hilfe" class="kopf-icon" type="button" title="Hilfe" aria-label="Hilfe"></button>
+  </div>
+</header>
+<main>
+  <nav id="reiter" hidden>
+    <button type="button" data-reiter="codes" aria-selected="true">Codes</button>
+    <button type="button" data-reiter="verbindungen" aria-selected="false">Verbindungen</button>
+    <button type="button" data-reiter="einstellungen" aria-selected="false">Einstellungen</button>
+  </nav>
+  <div id="meldung" class="meldung" role="status" aria-live="polite" hidden></div>
+  <div id="inhalt"></div>
+</main>
+<footer><span>v1.1.1 · lokal, verschlüsselt</span><span>DEVinDEV</span></footer>
+<button id="nach-oben" type="button" hidden title="Nach oben" aria-label="Nach oben">↑</button>
+<script type="module" src="ui.js"></script>
+</body>
+</html>

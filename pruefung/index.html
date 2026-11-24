@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Prüfstand · DEVinDEV Authenticator</title>
+<style>
+  body { font: 14px/1.4 system-ui, sans-serif; margin: 0; padding: 16px; background: #e9ebef; color: #222; display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; }
+  .spalte { display: grid; gap: 10px; max-width: 520px; }
+  iframe { width: 416px; height: 600px; border: 0; box-shadow: 0 6px 24px #0003; border-radius: 6px; background: #fff; }
+  button { font: inherit; padding: 6px 10px; border-radius: 6px; border: 1px solid #aaa; background: #fff; cursor: pointer; }
+  .knoepfe { display: flex; flex-wrap: wrap; gap: 6px; }
+  #bericht { background: #fff; border-radius: 8px; padding: 10px 12px; font-size: 13px; white-space: pre-wrap; min-height: 40px; }
+  .ok { color: #17713f; } .nein { color: #b3141f; font-weight: 600; }
+  h1 { font-size: 17px; margin: 0; }
+  #nach-oben { position: fixed; right: 18px; bottom: 18px; width: 40px; height: 40px; border-radius: 50%; }
+</style>
+</head>
+<body>
+<iframe id="popup" title="Popup"></iframe>
+<div class="spalte">
+  <h1>Prüfstand (nur lokal, chrome.* nachgeahmt)</h1>
+  <div class="knoepfe">
+    <button id="neu-laden" type="button">Popup neu laden</button>
+    <button id="alarm" type="button">Sperr-Alarm auslösen</button>
+    <button id="neustart" type="button">„Chrome neu starten“ (Session leeren)</button>
+    <button id="altdaten" type="button">Unverschlüsselte Altdaten anlegen</button>
+    <button id="leeren" type="button">Alles leeren</button>
+    <button id="tests" type="button">Automatische Prüfung</button>
+  </div>
+  <div id="bericht" role="status"></div>
+</div>
+<button id="nach-oben" type="button" title="Nach oben">↑</button>
+<script type="module" src="pruefstand.js"></script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DEVinDEV Authenticator fuer Android: WebView-Huelle um die Oberflaeche der Chrome-Erweiterung.
+     Keine Rechte (auch kein INTERNET), kein Backup, keine Bildschirmfotos (FLAG_SECURE im Code). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="de.devindev.authenticator">
+
+    <application
+        android:label="DEVinDEV Auth"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:theme="@style/Thema"
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/datenregeln"
+        android:usesCleartextTraffic="false"
+        android:hasFragileUserData="false"
+        android:supportsRtl="false">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:excludeFromRecents="false"
+            android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|uiMode|density|navigation">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

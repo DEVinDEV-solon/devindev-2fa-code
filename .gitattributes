@@ -1,0 +1,3 @@
+# Windows-Starter brauchen CRLF (die Wurzel-.gitattributes stellt sonst auf LF)
+*.bat text eol=crlf
+*.ps1 text eol=crlf

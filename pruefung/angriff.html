@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><title>Angriff auf den DEVinDEV Authenticator</title>
+<style>body{font:13px/1.45 monospace;background:#111;color:#ddd;padding:16px}pre{white-space:pre-wrap}</style></head>
+<body>
+<!-- NUR ENTWICKLUNG: Angriffsstand gegen die chrome.*-Attrappe. Kein Teil der Erweiterung. -->
+<h3>Angriffslauf · DEVinDEV Authenticator</h3>
+<pre id="out">startet …</pre>
+<script>
+const out = document.getElementById('out');
+const log = [];
+const S = (t) => { log.push(t); out.textContent = log.join('\n'); };
+const basis = new URL('../', location.href).href;
+const NS = 'angriff';
+const PW = 'Testpasswort-1234';
+const f = document.createElement('iframe');
+f.style.display = 'none';
+document.body.append(f);
+
+async function seite(datei, meta = '') {
+  const html = await (await fetch(`${basis}${datei}`, { cache: 'no-store' })).text();
+  return html
+    .replace('<head>', `<head><base href="${basis}">${meta}`)
+    .replace('<script type="module" src="ui.js"></script>', '<script type="module" src="pruefung/attrappe.js"></script>');
+}
+async function laden(datei = 'popup.html', meta = `<meta name="ns" content="${NS}"><meta name="ohne-ui" content="1">`) {
+  f.srcdoc = await seite(datei, meta);
+  for (let i = 0; i < 200 && !f.contentWindow?.__bereit; i++) await new Promise((r) => setTimeout(r, 25));
+  await new Promise((r) => setTimeout(r, 60));
+  return f.contentWindow;
+}
+const warten = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function lauf() {
+  let W = await laden();
+  const send = (msg) => W.chrome.runtime.sendMessage(msg);
+  const roh = async () => (await W.chrome.storage.local.get(null));
+
+  S(`[Umgebung] bereit=${!!W.__bereit}`);
+  const t0 = performance.now();
+  let r = await send({ art: 'einrichten', kennwort: PW });
+  S(`[T0] Tresor angelegt: ok=${r.ok} (${Math.round(performance.now() - t0)} ms für 600k PBKDF2)`);
+
+  // ── T1: IV-Wiederverwendung ─────────────────────────────────────────
+  const ivs = [], salze = new Set();
+  for (let i = 0; i < 12; i++) {
+    await send({ art: 'code_neu', eintrag: { geheimnis: 'JBSWY3DPEHPK3PX' + 'A' + 'BCDEFG'[i % 6], name: 'Konto' + i } });
+    const t = (await roh()).tresor;
+    ivs.push(t.iv); salze.add(t.salz); saltRunden = t.runden;
+  }
+  S(`[T1] IV über 12 Schreibvorgänge: ${new Set(ivs).size} verschiedene → ${new Set(ivs).size === ivs.length ? 'keine Wiederverwendung' : 'WIEDERHOLUNG!'}`);
+  S(`[T1] Salz konstant über Schreibvorgänge: ${salze.size === 1} (soll: true) · Runden=${saltRunden}`);
+
+  // ── T2: Bremse bei "Passwort ändern" (kennwort_wechseln) ────────────
+  let durch2 = 0, gebremst2 = 0;
+  const tA = performance.now();
+  for (let i = 0; i < 25; i++) {
+    const a = await send({ art: 'kennwort_wechseln', alt: 'falsch' + i, neu: 'NeuesPasswort-99' });
+    if (a.ok) { S('[T2] !!! Passwortwechsel ohne gültiges Altpasswort gelang'); break; }
+    if (/wart|Fehlversuch/i.test(a.fehler)) gebremst2++; else durch2++;
+  }
+  S(`[T2] 25 Rateversuche über "Passwort ändern": ${durch2} ohne Bremse durchgelaufen, ${gebremst2} gebremst (${Math.round(performance.now() - tA)} ms)`);
+  S(`[T2] Fehlversuchszähler nach der Serie: ${JSON.stringify(W.parent.__attrappeSession?.[NS]?.fehlversuche ?? null)}`);
+
+  // ── T3: Bremse beim Entsperren (Vergleich) ──────────────────────────
+  let durch3 = 0, gebremst3 = 0;
+  for (let i = 0; i < 25; i++) {
+    const a = await send({ art: 'entsperren', kennwort: 'falsch' + i });
+    if (a.ok) { S('[T3] !!! Entsperrt mit falschem Passwort'); break; }
+    if (/wart/i.test(a.fehler)) gebremst3++; else durch3++;
+  }
+  S(`[T3] 25 Rateversuche über "Entsperren": ${durch3} durch, ${gebremst3} gebremst`);
+
+  // ── T4: Bremse bei Sicherung einspielen (wiederherstellen) ──────────
+  const sicherung = (await roh()).tresor;
+  let durch4 = 0, gebremst4 = 0;
+  for (let i = 0; i < 25; i++) {
+    const a = await send({ art: 'wiederherstellen', datei: { art: 'devindev-authenticator-sicherung', v: 1, tresor: sicherung }, kennwort: 'falsch' + i });
+    if (a.ok) { S('[T4] !!! Sicherung mit falschem Passwort geöffnet'); break; }
+    if (/wart/i.test(a.fehler)) gebremst4++; else durch4++;
+  }
+  S(`[T4] 25 Rateversuche über "Sicherung einspielen": ${durch4} durch, ${gebremst4} gebremst`);
+
+  // ── T5: Zähler überlebt keinen Neustart ─────────────────────────────
+  const sitzung = W.chrome.storage.session;
+  await sitzung.clear();
+  const a5 = await send({ art: 'entsperren', kennwort: 'immer noch falsch' });
+  S(`[T5] Nach Zurücksetzen der Sitzung: Fehlversuche=${JSON.stringify(W.parent.__attrappeSession?.[NS]?.fehlversuche ?? null)} → Antwort "${a5.fehler}"`);
+  S(`[T5] Gesperrt nach Sitzungsverlust: ${(await send({ art: 'codes' })).fehler === 'GESPERRT'}`);
+
+  // ── T6: KDF-Runden manipulierbar → Aufhängung ───────────────────────
+  await send({ art: 'entsperren', kennwort: PW });
+  const t6 = await roh();
+  const kopie = JSON.parse(JSON.stringify(t6.tresor));
+  await W.chrome.storage.local.set({ tresor: { ...kopie, runden: 3000000 } });
+  const t6a = performance.now();
+  const a6 = await send({ art: 'entsperren', kennwort: PW });
+  const dauer6 = Math.round(performance.now() - t6a);
+  await W.chrome.storage.local.set({ tresor: kopie });
+  S(`[T6] tresor.runden von außen auf 3.000.000 gesetzt: Antwort "${a6.fehler}" nach ${dauer6} ms (unauthentifiziertes Feld, Hochsetzen = Aufhängung)`);
+  await send({ art: 'entsperren', kennwort: PW });
+
+  // ── T7: Kosten eines Rateversuchs offline (GPU-frei) ────────────────
+  const mess = [];
+  for (let i = 0; i < 3; i++) {
+    const t = performance.now();
+    await send({ art: 'wiederherstellen', datei: { art: 'devindev-authenticator-sicherung', v: 1, tresor: kopie }, kennwort: 'mess' + i });
+    mess.push(performance.now() - t);
+  }
+  const proRaten = mess.reduce((a, b) => a + b, 0) / mess.length;
+  S(`[T7] Ein Rateversuch: ${Math.round(proRaten)} ms → ${(1000 / proRaten).toFixed(2)} Versuche/s je Kern (600.000 Runden PBKDF2-SHA256)`);
+
+  // ── T8: Einspritzen über Namen (HTML/JS) ────────────────────────────
+  await send({ art: 'code_neu', eintrag: { geheimnis: 'JBSWY3DPEHPK3PXP', name: '<img src=x onerror="window.__pwn=1">', aussteller: '<b>Fett</b>' } });
+  const W2 = await laden('popup.html', `<meta name="ns" content="${NS}">`);
+  await warten(400);
+  const liste = W2.document.body;
+  const pwn = !!W2.__pwn;
+  const gespritzt = !!liste.querySelector('img, b');
+  const text = liste.innerText || '';
+  S(`[T8] HTML im Namen: Element im DOM=${gespritzt} · Skript ausgeführt=${pwn} · als Text sichtbar=${text.includes('<img') || text.includes('onerror')}`);
+
+  S('--- fertig ---');
+  window.__ergebnis = log.join('\n');
+}
+lauf().catch((e) => { S('ABBRUCH: ' + (e?.stack || e)); window.__ergebnis = log.join('\n'); });
+</script>
+</body></html>

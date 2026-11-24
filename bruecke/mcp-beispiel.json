@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "verlegerei": {
+      "type": "stdio",
+      "command": "python",
+      "args": ["D:/zarbot/tenants/admin/scripts/Authenticator Chrome Plugin/bruecke/devindev_bruecke.py"]
+    }
+  }
+}

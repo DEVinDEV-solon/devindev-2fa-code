@@ -1,0 +1,11 @@
+# Sicherungen (u. a. verschlüsselte Tresor-Sicherungen, alter Stand, alte Debug-APK) nie ins Repo
+sicherungen/
+# Bauergebnisse (reproduzierbar mit bauen.ps1 / APK-BAUEN.bat; ausgelieferte Kopien liegen im Verlegerei-Repo)
+Android-APP/build/
+Apple-APP/web-app/
+*.apk
+*.idsig
+# Signierschlüssel liegen nur unter D:\zsec\android\
+*.jks
+*.p12
+*.keystore

@@ -1,0 +1,33 @@
+/* DEVinDEV Authenticator · Anpassungen für die Web-App (PWA, iPhone/iPad), ergänzt style.css */
+html, body { -webkit-tap-highlight-color: transparent; overscroll-behavior-y: contain; -webkit-text-size-adjust: 100%; }
+body[data-plattform="pwa"] { font-size: 15px; padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+body[data-plattform="pwa"] main { padding: 0 0 72px; }
+body[data-plattform="pwa"] .kopf { padding-top: max(10px, env(safe-area-inset-top)); }
+/* Verbindungen (OAuth zu MCP-Servern) braucht das Chrome-Anmeldefenster: in der Web-App ausgeblendet */
+body[data-plattform="pwa"] #reiter [data-reiter="verbindungen"] { display: none; }
+/* Größere Tippflächen; 16px in Feldern verhindert das automatische Zoomen von iOS */
+body[data-plattform="pwa"] .icon { width: 42px; height: 42px; }
+body[data-plattform="pwa"] .icon.nackt { width: 40px; height: 40px; }
+body[data-plattform="pwa"] .griff { width: 30px; height: 40px; }
+body[data-plattform="pwa"] .zweit { padding: 9px 13px; }
+body[data-plattform="pwa"] input, body[data-plattform="pwa"] select, body[data-plattform="pwa"] textarea { padding: 11px 12px; font-size: 16px; }
+body[data-plattform="pwa"] .schloss .pw input { height: 52px; font-size: 16px; }
+body[data-plattform="pwa"] .bestaetigen { height: 50px; min-width: 160px; }
+body[data-plattform="pwa"] .code { font-size: 25px; }
+body[data-plattform="pwa"] .kopf { gap: 8px; padding-right: 8px; padding-left: 12px; }
+body[data-plattform="pwa"] .kopf h1 { font-size: 17px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 420px) {
+  body[data-plattform="pwa"] .kopf h1 { font-size: 15.5px; }
+  body[data-plattform="pwa"] .kopf-icon { width: 36px; height: 36px; }
+  body[data-plattform="pwa"] .logo { width: 32px; height: 32px; }
+}
+@media (max-width: 370px) {
+  body[data-plattform="pwa"] .code { font-size: 21px; }
+  body[data-plattform="pwa"] .kopf h1 span { display: none; }
+}
+/* Hinweis „Zum Home-Bildschirm“, nur im normalen Safari-Tab (nicht installiert) */
+.installhinweis { margin: 10px 12px 0; padding: 10px 12px; border-radius: 8px; font-size: 13.5px; background: var(--rot-zart); border-left: 3px solid var(--rot); }
+body[data-installiert="1"] .installhinweis { display: none; }
+/* Nur am alten Ort verlegerei.de/assets/app/authenticator/: bleibt auch in der installierten App sichtbar */
+.umzughinweis { margin: 10px 12px 0; padding: 10px 12px; border-radius: 8px; font-size: 13.5px; background: var(--rot-zart); border-left: 3px solid var(--rot); }
+.umzughinweis a { color: inherit; font-weight: 700; }

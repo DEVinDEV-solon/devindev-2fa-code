@@ -1,0 +1,25 @@
+# DEVinDEV Authenticator Web-App (wird beim Bauen zu .htaccess). Statische Dateien, kein PHP, keine Weiterleitung an index.php.
+RewriteEngine Off
+DirectoryIndex index.html
+Options -Indexes
+AddType application/manifest+json .webmanifest
+AddType text/javascript .js
+AddDefaultCharset utf-8
+
+<IfModule mod_headers.c>
+  # Nur eigene Dateien, keine Verbindungen nach außen, nicht einbettbar
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "no-referrer"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+  Header always set X-Frame-Options "DENY"
+  # Gleicher Ursprung wie verlegerei.de: Kein anderes Fenster darf einen Griff auf das App-Fenster behalten.
+  # noopener-allow-popups trennt auch von gleich-ursprünglichen Öffnern (Chrome 134+). Ältere Browser kennen den Wert nicht,
+  # fallen auf unsafe-none zurück und trennen trotzdem, weil verlegerei.de selbst "same-origin" sendet (Werte ungleich).
+  Header always set Cross-Origin-Opener-Policy "noopener-allow-popups"
+  Header always set Cross-Origin-Resource-Policy "same-origin"
+  # Service Worker, Startseite und Manifest immer frisch prüfen, damit Updates ankommen
+  <FilesMatch "^(sw\.js|index\.html|manifest\.webmanifest)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>

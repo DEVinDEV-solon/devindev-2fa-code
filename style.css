@@ -1,0 +1,167 @@
+/* DEVinDEV Authenticator · Farben nach logo64 (Schwarz, Weiß, Signalrot). Themen: hell / dunkel / system (prefers-color-scheme). */
+:root {
+  --grund: #f4f5f7; --flaeche: #ffffff; --flaeche2: #f0f2f5; --linie: #d9dde3; --text: #1b1e23; --leise: #5f6670;
+  --rot: #c81d2b; --rot-hell: #e0313f; --rot-zart: #fdecee; --ok: #1d7f5a; --ok-zart: #e5f5ee; --schatten: 0 1px 2px #0000000f, 0 2px 8px #0000000d;
+  --eingabe: #ffffff; --fokus: #c81d2b55;
+  color-scheme: light;
+}
+:root[data-thema="dunkel"] {
+  --grund: #0b0b0c; --flaeche: #151517; --flaeche2: #1d1d20; --linie: #2c2c31; --text: #f1f1f3; --leise: #9a9ea6;
+  --rot: #d01f2e; --rot-hell: #ff4b5a; --rot-zart: #2a0e11; --ok: #3fb68b; --ok-zart: #10251d; --schatten: 0 1px 2px #0006;
+  --eingabe: #0f0f11; --fokus: #ff4b5a66;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-thema="system"] {
+    --grund: #0b0b0c; --flaeche: #151517; --flaeche2: #1d1d20; --linie: #2c2c31; --text: #f1f1f3; --leise: #9a9ea6;
+    --rot: #d01f2e; --rot-hell: #ff4b5a; --rot-zart: #2a0e11; --ok: #3fb68b; --ok-zart: #10251d; --schatten: 0 1px 2px #0006;
+    --eingabe: #0f0f11; --fokus: #ff4b5a66;
+    color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--grund); color: var(--text); font: 14px/1.45 system-ui, "Segoe UI", sans-serif; }
+html:has(body[data-ansicht="popup"]) { overflow-x: hidden; }
+body[data-ansicht="popup"] { width: 400px; min-height: 560px; display: flex; flex-direction: column; }
+body[data-ansicht="popup"] main { flex: 1; }
+body[data-ansicht="voll"] main { max-width: 760px; margin: 0 auto; padding: 0 16px 80px; }
+svg.ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* Kopfleiste: immer dunkel wie im Vorbild */
+.kopf { display: flex; align-items: center; gap: 10px; padding: 12px 12px 12px 14px; position: sticky; top: 0; z-index: 3;
+  background: linear-gradient(120deg, #26262b 0%, #101012 55%, #3a0a10 100%); color: #fff; box-shadow: 0 2px 6px #0003; }
+.logo { width: 36px; height: 36px; border-radius: 50%; background: #fff; display: grid; place-items: center; overflow: hidden; flex: none; box-shadow: 0 0 0 2px #ffffff22; }
+.logo img { width: 30px; height: 30px; object-fit: contain; }
+.kopf h1 { font-size: 16px; font-weight: 600; margin: 0; flex: 1; letter-spacing: .01em; white-space: nowrap; }
+.kopf h1 span { color: #ff6b77; }
+.kopf-knoepfe { display: flex; gap: 2px; }
+.kopf-icon { background: none; border: 0; color: #ffffffb3; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; padding: 0; cursor: pointer; }
+.kopf-icon:hover { color: #fff; background: #ffffff1a; }
+
+nav#reiter { display: flex; background: var(--flaeche); border-bottom: 1px solid var(--linie); }
+nav#reiter button { flex: 1; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--leise); padding: 10px 4px; cursor: pointer; font: inherit; font-weight: 500; }
+nav#reiter button:hover { color: var(--text); }
+nav#reiter button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--rot); }
+
+#inhalt { padding: 12px; display: grid; gap: 10px; align-content: start; }
+.karte { background: var(--flaeche); border: 1px solid var(--linie); border-radius: 10px; padding: 14px; display: grid; gap: 9px; box-shadow: var(--schatten); }
+.karte h2, .karte h3 { margin: 0; font-size: 15px; }
+
+/* Entsperren / Festlegen (Vorbild: zentriert, ruhig) */
+.schloss { padding: 26px 26px 8px; display: grid; gap: 12px; justify-items: center; text-align: center; }
+.schloss h2 { margin: 0; font-size: 20px; font-weight: 500; }
+.schloss .hinweis { margin: 0; color: var(--leise); font-size: 14px; max-width: 320px; }
+.schloss form { display: grid; gap: 12px; width: 100%; justify-items: center; }
+.schloss .pw { width: 100%; }
+.schloss .warnung { text-align: left; }
+.schloss .link { font-size: 13px; }
+.schloss .fehlertext { min-height: 1em; }
+.pw { position: relative; display: block; }
+.pw input { padding-right: 44px; }
+.pw .auge { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); background: none; border: 0; color: var(--leise); width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; padding: 0; }
+.pw .auge:hover { color: var(--text); background: var(--flaeche2); }
+.schloss .pw input { height: 46px; border: 2px solid #1f5f86; border-radius: 8px; font-size: 15px; padding-left: 14px; }
+:root[data-thema="dunkel"] .schloss .pw input { border-color: #3a7fae; }
+@media (prefers-color-scheme: dark) { :root[data-thema="system"] .schloss .pw input { border-color: #3a7fae; } }
+.schloss .pw input:focus-visible { outline: 3px solid var(--fokus); outline-offset: 0; }
+.bestaetigen { min-width: 128px; height: 44px; padding: 0 22px; border-radius: 8px; border: 1px solid var(--linie); font-size: 15px; font-weight: 500; color: var(--text);
+  background: linear-gradient(180deg, var(--flaeche) 0%, var(--flaeche2) 100%); box-shadow: var(--schatten); }
+.bestaetigen:hover { border-color: var(--rot); color: var(--rot); }
+.bestaetigen.voll-rot { background: var(--rot); border-color: var(--rot); color: #fff; }
+.bestaetigen.voll-rot:hover { background: var(--rot-hell); color: #fff; }
+.wackeln { animation: wackeln .35s; }
+@keyframes wackeln { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+@media (prefers-reduced-motion: reduce) { .wackeln { animation: none; } }
+.warnung { background: var(--rot-zart); color: var(--text); border-left: 3px solid var(--rot); border-radius: 6px; padding: 9px 11px; font-size: 13px; margin: 0; }
+.warnung strong { color: var(--rot); }
+:root[data-thema="dunkel"] .warnung strong { color: var(--rot-hell); }
+.haken { display: flex; gap: 8px; align-items: flex-start; text-align: left; font-size: 13px; color: var(--leise); cursor: pointer; }
+.haken input { width: auto; margin-top: 3px; accent-color: var(--rot); }
+.staerke { height: 4px; width: 100%; background: var(--linie); border-radius: 2px; overflow: hidden; }
+.staerke i { display: block; height: 100%; width: 0; background: var(--rot); transition: width .2s; }
+.staerke[data-stufe="2"] i { background: #d98a1c; }
+.staerke[data-stufe="3"] i, .staerke[data-stufe="4"] i { background: var(--ok); }
+
+input, select, textarea { width: 100%; background: var(--eingabe); color: var(--text); border: 1px solid var(--linie); border-radius: 7px; padding: 8px 10px; font: inherit; }
+input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--rot-hell); outline-offset: 1px; }
+textarea { font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+a { color: var(--rot); }
+:root[data-thema="dunkel"] a { color: var(--rot-hell); }
+button { font: inherit; border-radius: 7px; cursor: pointer; }
+button:disabled { opacity: .6; cursor: wait; }
+.haupt { background: var(--rot); color: #fff; border: 0; padding: 9px 14px; font-weight: 600; }
+.haupt:hover { background: var(--rot-hell); }
+.zweit, .klein { background: var(--flaeche); color: var(--text); border: 1px solid var(--linie); padding: 7px 11px; }
+.klein { padding: 3px 9px; font-size: 12px; }
+.zweit:hover, .klein:hover { border-color: var(--leise); }
+.zweit[aria-pressed="true"] { border-color: var(--rot); color: var(--rot); background: var(--rot-zart); }
+.gefahr { color: var(--rot); }
+:root[data-thema="dunkel"] .gefahr { color: var(--rot-hell); }
+.icon { background: var(--flaeche); border: 1px solid var(--linie); color: var(--text); width: 34px; height: 34px; padding: 0; display: inline-grid; place-items: center; flex: none; }
+.icon:hover { border-color: var(--leise); }
+.icon.gefahr:hover { border-color: var(--rot); }
+.icon.nackt { border-color: transparent; background: none; width: 30px; height: 30px; color: var(--leise); }
+.icon.nackt:hover { color: var(--text); background: var(--flaeche2); }
+.icon.nackt.gefahr:hover { color: var(--rot); }
+.icon:disabled { opacity: .35; cursor: default; }
+.leiste { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.leiste input[type="search"] { flex: 1; min-width: 120px; }
+.leiste .rechts { margin-left: auto; }
+.leise { color: var(--leise); margin: 0; font-size: 12.5px; overflow-wrap: anywhere; }
+.fehlertext { color: var(--rot); margin: 0; font-size: 12.5px; }
+:root[data-thema="dunkel"] .fehlertext { color: var(--rot-hell); }
+.leer { color: var(--leise); text-align: center; padding: 22px 8px; list-style: none; }
+
+/* Segment-Umschalter (Hell / Dunkel / System) */
+.segment { display: flex; background: var(--flaeche2); border: 1px solid var(--linie); border-radius: 9px; padding: 3px; gap: 3px; }
+.segment button { flex: 1; display: flex; gap: 6px; align-items: center; justify-content: center; border: 0; background: none; color: var(--leise); padding: 7px 6px; border-radius: 6px; }
+.segment button[aria-pressed="true"] { background: var(--flaeche); color: var(--text); box-shadow: var(--schatten); font-weight: 600; }
+
+/* Codeliste */
+ul.codes { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+ul.codes > li:not(.leer) { display: flex; align-items: center; gap: 8px; background: var(--flaeche); border: 1px solid var(--linie); border-radius: 10px; padding: 9px 10px; box-shadow: var(--schatten); }
+ul.codes .wer { flex: 1; min-width: 0; display: grid; }
+ul.codes .wer strong { font-weight: 600; }
+ul.codes .wer strong, ul.codes .wer span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.marke { display: inline-block; font-size: 10.5px; font-weight: 600; color: #8a5a00; background: #fff1d6; border-radius: 4px; padding: 0 5px; margin-left: 6px; vertical-align: 1px; }
+:root[data-thema="dunkel"] .marke { color: #ffcf73; background: #3a2c0b; }
+.codefeld { display: grid; justify-items: end; }
+.code { background: none; border: 0; color: var(--text); font: 600 23px/1 ui-monospace, Consolas, monospace; letter-spacing: .06em; padding: 4px; white-space: nowrap; }
+.code:hover { color: var(--rot); }
+.naechster { font-size: 11px; color: var(--leise); font-family: ui-monospace, Consolas, monospace; }
+.ring { --anteil: 1; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; color: var(--leise); flex: none;
+  background: radial-gradient(var(--flaeche) 58%, transparent 60%), conic-gradient(var(--text) calc(var(--anteil) * 360deg), var(--linie) 0); }
+.ring.knapp { background: radial-gradient(var(--flaeche) 58%, transparent 60%), conic-gradient(var(--rot) calc(var(--anteil) * 360deg), var(--linie) 0); color: var(--rot); }
+.kopieren:hover { color: var(--rot); }
+/* Bearbeiten-Modus */
+ul.codes > li.zieht { opacity: .55; border-style: dashed; border-color: var(--rot); }
+.griff { color: var(--leise); cursor: grab; display: grid; place-items: center; width: 22px; height: 34px; touch-action: none; user-select: none; flex: none; }
+.griff:active { cursor: grabbing; color: var(--text); }
+.umbenennen { flex: 1; display: grid; gap: 5px; min-width: 0; }
+.umbenennen input { padding: 5px 8px; }
+.umbenennen .leiste { gap: 6px; }
+
+.werkzeuge { display: grid; gap: 4px; }
+details { border-top: 1px solid var(--linie); padding-top: 6px; }
+summary { cursor: pointer; }
+summary code { color: var(--rot); }
+pre.ausgabe { background: var(--flaeche2); border: 1px solid var(--linie); border-radius: 6px; padding: 8px; max-height: 260px; overflow: auto; white-space: pre-wrap; font-size: 12px; margin: 6px 0; }
+pre.ausgabe:empty { display: none; }
+.meldung { margin: 10px 12px 0; padding: 8px 11px; border-radius: 7px; font-size: 13px; }
+.meldung.ok { background: var(--ok-zart); color: var(--ok); }
+.meldung.fehler { background: var(--rot-zart); color: var(--rot); }
+footer { padding: 8px 12px; color: var(--leise); font-size: 11.5px; display: flex; justify-content: space-between; }
+footer a { color: var(--leise); }
+#nach-oben { position: fixed; right: 18px; bottom: 18px; width: 42px; height: 42px; border-radius: 50%; background: var(--rot); color: #fff; border: 0; font-size: 20px; box-shadow: 0 4px 14px #0006; }
+
+/* Dialoge (statt confirm(), das im Popup unzuverlässig ist) */
+dialog { border: 1px solid var(--linie); border-radius: 12px; background: var(--flaeche); color: var(--text); padding: 18px; width: min(360px, calc(100vw - 24px)); box-shadow: 0 10px 40px #0005; }
+dialog::backdrop { background: #0008; }
+dialog h3 { margin: 0 0 8px; font-size: 16px; }
+dialog p { margin: 0 0 10px; }
+dialog ul { margin: 0 0 10px; padding-left: 18px; }
+dialog li { margin-bottom: 4px; }
+dialog .leiste { justify-content: flex-end; margin-top: 12px; }
+dialog.hilfe { width: min(380px, calc(100vw - 24px)); max-height: calc(100vh - 30px); }
