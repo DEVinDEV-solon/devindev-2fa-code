@@ -3,6 +3,9 @@ sicherungen/
 # Bauergebnisse (reproduzierbar mit bauen.ps1 / APK-BAUEN.bat; ausgelieferte Kopien liegen im Verlegerei-Repo)
 Android-APP/build/
 Apple-APP/web-app/
+# Weitergabe-Kopien (Zip, APK, Anleitungen) zum Verschicken und gebaute Share-Seite (Share-Webseite\bauen.ps1)
+share/
+Share-Webseite/fertig/
 *.apk
 *.idsig
 # Signierschlüssel liegen nur unter D:\zsec\android\

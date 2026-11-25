@@ -45,6 +45,9 @@ self.addEventListener('fetch', (ev) => {
   if (anf.method !== 'GET') return;
   const url = new URL(anf.url);
   if (url.origin !== self.location.origin || !url.pathname.startsWith(BASIS.pathname)) return;
+  // Download-Seite /share/ gehört nicht zur App: nie abfangen (sonst zeigte die installierte App sich selbst statt der Seite)
+  const rest = url.pathname.slice(BASIS.pathname.length);
+  if (rest === 'share' || rest.startsWith('share/')) return;
   // Seitenaufruf: immer die geprüfte index.html (offline), Abfrageteil egal
   if (anf.mode === 'navigate') { ev.respondWith(geprueft(new URL('index.html', BASIS).pathname)); return; }
   if (PRUEF.has(url.pathname)) { ev.respondWith(geprueft(url.pathname)); return; }

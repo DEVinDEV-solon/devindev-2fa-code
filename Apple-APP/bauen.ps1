@@ -1,4 +1,4 @@
-# DEVinDEV Authenticator Web-App (PWA, fuer iPhone/iPad und jeden modernen Browser) bauen.
+﻿# DEVinDEV Authenticator Web-App (PWA, fuer iPhone/iPad und jeden modernen Browser) bauen.
 # Nimmt die Oberflaeche aus dem Erweiterungsordner (eine Ebene hoeher) und legt die fertige Web-App nach Apple-APP\web-app\.
 # Mit -Verlegerei (seit 24.11.2026 eigene Subdomain https://auth.verlegerei.de/, Plesk-Ordner /auth.verlegerei.de):
 #  - fertige Web-App nach Verlegerei\auth-web\ (Hochladen: werkzeuge\auth_deploy.py),
@@ -106,4 +106,6 @@ RewriteRule ^ https://auth.verlegerei.de/ [R=301,L]
   if (-not $apk) { throw 'Android-APK fehlt: zuerst Android-APP\APK-BAUEN.bat' }
   Copy-Item $apk.FullName "$vl\devindev-authenticator.apk" -Force
   Write-Host "In die Verlegerei kopiert: auth-web\ (Subdomain), assets\app\authenticator\.htaccess (Weiterleitung), assets\app\devindev-authenticator.apk ($($apk.Name))"
+  # d) Download-Seite auth.verlegerei.de/share/ (auth-web\ wurde oben geleert, deshalb hier neu hineinbauen)
+  & "$web\Share-Webseite\bauen.ps1" -Verlegerei
 }

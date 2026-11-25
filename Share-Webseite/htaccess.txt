@@ -1,0 +1,18 @@
+# DEVinDEV Authenticator · Share-Seite /share/ (wird beim Bauen zu .htaccess). Nur statische Dateien.
+# Sicherheitskopfzeilen (CSP, X-Frame-Options, COOP, CORP, nosniff) kommen aus der .htaccess der Web-App eine Ebene höher.
+Options -Indexes
+AddType application/vnd.android.package-archive .apk
+AddType application/zip .zip
+AddType image/webp .webp
+AddDefaultCharset utf-8
+
+<IfModule mod_headers.c>
+  # Downloads immer als Datei speichern, nie im Browser anzeigen
+  <FilesMatch "\.(apk|zip)$">
+    Header set Content-Disposition "attachment"
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "\.(webp|jpg|ico)$">
+    Header set Cache-Control "max-age=86400"
+  </FilesMatch>
+</IfModule>

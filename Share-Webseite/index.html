@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DEVinDEV Authenticator · App für Chrome, Android und iPhone</title>
+<meta name="description" content="Kostenloser Authenticator für 2FA-Codes (TOTP): Chrome-Erweiterung, Android-App und iPhone-Web-App. Verschlüsselt auf Ihrem Gerät, ohne Konto und ohne Cloud.">
+<meta name="theme-color" content="#ffffff">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="favicon.ico">
+<link rel="apple-touch-icon" href="../symbole/apple-touch-icon.png">
+<link rel="stylesheet" href="share.css">
+<script src="share.js"></script>
+</head>
+<body>
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+  <symbol id="i-android" viewBox="0 0 24 24"><path d="M3.5 17.5a8.5 8.5 0 0 1 17 0z"/><path d="M7.6 10.4 5.8 7.6M16.4 10.4l1.8-2.8"/><circle cx="9" cy="14" r=".9"/><circle cx="15" cy="14" r=".9"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-extern" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-cloud-off" viewBox="0 0 24 24"><path d="M3 3l18 18M8.5 7.2A5.5 5.5 0 0 1 17.4 10 4 4 0 0 1 20 16.6M17 18H7a4.5 4.5 0 0 1-1.4-8.8"/></symbol>
+  <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="14" r="4.5"/><path d="M11.2 10.8 20 2M16.5 5.5l2.5 2.5M14 8l2 2"/></symbol>
+  <symbol id="i-badge" viewBox="0 0 24 24"><path d="M12 2.5 19.5 5.5v6c0 4.6-3.2 8.2-7.5 10-4.3-1.8-7.5-5.4-7.5-10v-6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M7 11H6a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></symbol>
+  <symbol id="i-sonne" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+  <symbol id="i-mond" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="i-pfeil" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+</svg>
+
+<a class="springen" href="#apps">Zum Download springen</a>
+
+<header class="kopf">
+  <div class="kopf-innen">
+    <a class="marke" href="#oben" aria-label="DEVinDEV Authenticator, zum Seitenanfang">
+      <img src="logo64.jpg" width="40" height="40" alt="">
+      <span>DEVinDEV <b>Authenticator</b></span>
+    </a>
+    <nav class="menue" aria-label="Seitenmenü">
+      <a href="#apps">Download</a>
+      <a href="#anleitung">Anleitung</a>
+      <a href="#sicherheit">Sicherheit</a>
+      <a href="#fragen">Fragen</a>
+    </nav>
+    <button class="thema-knopf" type="button" data-thema-knopf aria-label="Dunkles Design einschalten" title="Dunkles Design">
+      <svg class="ic ic-mond" aria-hidden="true"><use href="#i-mond"/></svg><svg class="ic ic-sonne" aria-hidden="true"><use href="#i-sonne"/></svg>
+    </button>
+    <a class="knopf knopf-klein kopf-cta" href="#apps" data-cta>Herunterladen</a>
+  </div>
+</header>
+
+<main id="oben">
+  <!-- ── Start ── -->
+  <section class="held">
+    <div class="held-text">
+      <p class="vorzeile"><span class="punkt" aria-hidden="true"></span> Kostenlos · Version 1.1.1 · ohne Konto</p>
+      <h1>Ihre 2FA-Codes.<br><span>Verschlüsselt auf Ihrem Gerät.</span></h1>
+      <p class="einleitung">Der DEVinDEV Authenticator erzeugt die Sicherheitscodes für Ihre Anmeldungen, so wie Google oder Microsoft Authenticator. Ohne Cloud, ohne Werbung, ohne Tracking. Für Chrome, Android und iPhone.</p>
+      <div class="held-knoepfe">
+        <a class="knopf knopf-gross" href="#apps" data-held-cta>
+          <svg class="ic" aria-hidden="true"><use href="#i-download"/></svg><span data-held-text>App für Ihr Gerät wählen</span>
+        </a>
+        <a class="knopf knopf-rand knopf-gross" href="#apps" data-alle>Alle Geräte</a>
+      </div>
+      <p class="erkannt" data-erkannt hidden></p>
+      <ul class="vorteile">
+        <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>AES-256 verschlüsselt</li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>läuft offline</li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Sicherung zum Mitnehmen</li>
+      </ul>
+    </div>
+    <div class="held-bild" aria-hidden="true">
+      <div class="fenster">
+        <div class="fenster-leiste"><i></i><i></i><i></i><span>DEVinDEV Authenticator</span></div>
+        <picture>
+          <img src="bilder/chrome-seite-hell.webp" width="1760" height="1120" alt="" fetchpriority="high">
+        </picture>
+      </div>
+      <div class="handy handy-schwebend">
+        <picture>
+          <img src="bilder/android-codes-hell.webp" width="780" height="1688" alt="">
+        </picture>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Download je Gerät ── -->
+  <section id="apps" class="abschnitt">
+    <header class="abschnitt-kopf">
+      <p class="vorzeile">Download</p>
+      <h2>Wählen Sie Ihr Gerät</h2>
+      <p>Jede App läuft für sich und hat ihren eigenen, verschlüsselten Tresor. Codes nehmen Sie über eine Sicherungsdatei von einem Gerät aufs andere mit.</p>
+    </header>
+
+    <div class="wahl" role="tablist" aria-label="Gerät wählen">
+      <button class="wahl-knopf" role="tab" id="tab-chrome" aria-controls="chrome" aria-selected="true" data-geraet="chrome">
+        <svg class="ic" aria-hidden="true"><use href="#i-monitor"/></svg>
+        <span><b>Computer</b><small>Chrome, Edge, Brave</small></span>
+        <em class="dein" hidden>Ihr Gerät</em>
+      </button>
+      <button class="wahl-knopf" role="tab" id="tab-android" aria-controls="android" aria-selected="false" data-geraet="android">
+        <svg class="ic" aria-hidden="true"><use href="#i-android"/></svg>
+        <span><b>Android</b><small>ab Android 8</small></span>
+        <em class="dein" hidden>Ihr Gerät</em>
+      </button>
+      <button class="wahl-knopf" role="tab" id="tab-iphone" aria-controls="iphone" aria-selected="false" data-geraet="iphone">
+        <svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg>
+        <span><b>iPhone &amp; iPad</b><small>ab iOS 16.4</small></span>
+        <em class="dein" hidden>Ihr Gerät</em>
+      </button>
+    </div>
+
+    <!-- Chrome -->
+    <article id="chrome" class="tafel" role="tabpanel" aria-labelledby="tab-chrome" tabindex="-1">
+      <div class="tafel-bild">
+        <figure class="popup">
+          <picture>
+            <img src="bilder/chrome-popup-hell.webp" width="800" height="1160" alt="Die Chrome-Erweiterung als Fenster über der Symbolleiste mit fünf Demo-Codes" loading="lazy" data-gross>
+          </picture>
+          <figcaption>Ein Klick auf das Symbol in der Leiste öffnet Ihre Codes. Kurzbefehl: <kbd>Alt</kbd>+<kbd>Umschalt</kbd>+<kbd>A</kbd></figcaption>
+        </figure>
+      </div>
+      <div class="tafel-text">
+        <h3>Chrome-Erweiterung</h3>
+        <p class="eckdaten">Windows, Mac, Linux · Chrome 116+, Edge, Brave · __ZIP_GROESSE__</p>
+        <div class="laden">
+          <a class="knopf knopf-gross" href="download/DEVinDEV-Authenticator-Chrome-1.1.1.zip" download>
+            <svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Erweiterung herunterladen (.zip)
+          </a>
+        </div>
+        <p class="hinweis-klein" data-nur-ohne-chromium hidden>Ihr Browser ist kein Chromium-Browser. Die Erweiterung läuft in Chrome, Edge und Brave, nicht in Firefox oder Safari.</p>
+        <ol class="schritte">
+          <li><b>Zip entpacken</b> und den Ordner an einen festen Ort legen, z.&nbsp;B. „Dokumente“. Chrome lädt die Erweiterung aus diesem Ordner.</li>
+          <li>In der Adresszeile <code>chrome://extensions</code> öffnen (Edge: <code>edge://extensions</code>).</li>
+          <li>Oben rechts den <b>Entwicklermodus</b> einschalten.</li>
+          <li><b>„Entpackte Erweiterung laden“</b> klicken und den Ordner <code>DEVinDEV-Authenticator-Chrome-1.1.1</code> wählen.</li>
+          <li>Über das Puzzle-Symbol <b>anheften</b>, öffnen und ein Passwort festlegen.</li>
+        </ol>
+        <figure class="bildschirm">
+          <picture>
+            <img src="bilder/chrome-erweiterungen-hell.webp" width="1920" height="1080" alt="Chrome-Seite Erweiterungen mit eingeschaltetem Entwicklermodus, dem Knopf „Entpackte Erweiterung laden“ und dem geladenen DEVinDEV Authenticator" loading="lazy" data-gross>
+          </picture>
+          <figcaption>Schritt 3 und 4: Entwicklermodus oben rechts, „Entpackte Erweiterung laden“ oben links.</figcaption>
+        </figure>
+        <details class="pruefung">
+          <summary>Update und Prüfsumme</summary>
+          <p><b>Update:</b> neuen Ordner an die Stelle des alten legen, dann in <code>chrome://extensions</code> bei der Erweiterung auf <b>Neu laden</b> (Kreispfeil). Die Codes bleiben erhalten.</p>
+          <p><b>SHA-256</b> der Zip-Datei:<br><code class="summe">__ZIP_SHA__</code></p>
+        </details>
+      </div>
+    </article>
+
+    <!-- Android -->
+    <article id="android" class="tafel" role="tabpanel" aria-labelledby="tab-android" tabindex="-1">
+      <div class="tafel-bild">
+        <figure class="handy">
+          <picture>
+            <img src="bilder/android-codes-hell.webp" width="780" height="1688" alt="Die Android-App mit fünf Demo-Codes" loading="lazy" data-gross>
+          </picture>
+        </figure>
+      </div>
+      <div class="tafel-text">
+        <h3>Android-App</h3>
+        <p class="eckdaten">Android 8.0 oder neuer · keine Berechtigungen, kein Internet · __APK_GROESSE__</p>
+        <div class="laden">
+          <a class="knopf knopf-gross" href="download/DEVinDEV-Authenticator-Android-1.1.1.apk" download type="application/vnd.android.package-archive">
+            <svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>App herunterladen (.apk)
+          </a>
+        </div>
+        <div class="weiterreichen" data-nur-computer hidden>
+          <p><b>Sie sind am Computer?</b> Öffnen Sie diese Seite am Handy und laden Sie die App dort:</p>
+          <p class="adresse"><code>auth.verlegerei.de/share/#android</code> <button class="knopf knopf-rand knopf-klein" type="button" data-kopieren="https://auth.verlegerei.de/share/#android"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>Link kopieren</button></p>
+        </div>
+        <ol class="schritte">
+          <li>Die heruntergeladene Datei <b>antippen</b> (Benachrichtigung, „Downloads“ oder „Dateien“).</li>
+          <li><b>„Unbekannte Apps“ erlauben</b> für den Browser oder die Dateien-App, wenn Android danach fragt.</li>
+          <li><b>Installieren</b> tippen. Warnt Google Play Protect, <b>„Trotzdem installieren“</b> wählen: Die App kommt nicht aus dem Play Store.</li>
+          <li>Die Erlaubnis für „Unbekannte Apps“ danach wieder <b>ausschalten</b>.</li>
+          <li><b>„DEVinDEV Auth“</b> öffnen und ein Passwort festlegen.</li>
+        </ol>
+        <p class="hinweis-klein"><b>Schon Version 1.1.0 installiert?</b> Dort erst <i>Einstellungen → Sicherung herunterladen</i>, dann die alte App deinstallieren, 1.1.1 installieren und die Sicherung einspielen. Android nimmt 1.1.1 wegen der neuen Signatur nicht als Update an.</p>
+        <details class="pruefung">
+          <summary>Echtheit prüfen</summary>
+          <p><b>SHA-256</b> der APK:<br><code class="summe">__APK_SHA__</code></p>
+          <p><b>Zertifikat</b> (SHA-256), prüfbar mit <code>apksigner verify --print-certs</code>:<br><code class="summe">40:39:87:41:B9:AD:6F:CB:3A:27:36:06:80:6A:BE:CC:E7:4A:AB:BE:85:F0:54:68:4D:95:5F:75:3C:48:99:8C</code></p>
+        </details>
+      </div>
+    </article>
+
+    <!-- iPhone -->
+    <article id="iphone" class="tafel" role="tabpanel" aria-labelledby="tab-iphone" tabindex="-1">
+      <div class="tafel-bild">
+        <figure class="handy handy-ios">
+          <picture>
+            <img src="bilder/mobil-codes-hell.webp" width="780" height="1688" alt="Die Web-App auf dem iPhone mit fünf Demo-Codes" loading="lazy" data-gross>
+          </picture>
+        </figure>
+      </div>
+      <div class="tafel-text">
+        <h3>Web-App für iPhone und iPad</h3>
+        <p class="eckdaten">iOS/iPadOS 16.4 oder neuer · Safari · kein App Store nötig</p>
+        <div class="laden">
+          <a class="knopf knopf-gross" href="/" rel="noopener">
+            <svg class="ic" aria-hidden="true"><use href="#i-extern"/></svg>Web-App in Safari öffnen
+          </a>
+        </div>
+        <div class="weiterreichen" data-nur-nicht-ios hidden>
+          <p><b>Nicht am iPhone?</b> Öffnen Sie diese Adresse auf dem iPhone in Safari:</p>
+          <p class="adresse"><code>auth.verlegerei.de</code> <button class="knopf knopf-rand knopf-klein" type="button" data-kopieren="https://auth.verlegerei.de/"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>Link kopieren</button></p>
+        </div>
+        <ol class="schritte">
+          <li>Die Web-App in <b>Safari</b> öffnen. Andere Browser können je nach iOS-Version keine Web-Apps hinzufügen.</li>
+          <li>Unten auf <b>Teilen</b> <svg class="ic ic-text" aria-label="Teilen-Symbol" role="img"><use href="#i-share"/></svg> tippen.</li>
+          <li><b>„Zum Home-Bildschirm“</b> wählen, dann <b>Hinzufügen</b>.</li>
+          <li>Die App <b>vom Home-Bildschirm</b> starten und dort das Passwort festlegen.</li>
+        </ol>
+        <p class="hinweis-klein"><b>Wichtig:</b> Der Safari-Tab und die App auf dem Home-Bildschirm haben getrennte Speicher. Codes immer in der App vom Home-Bildschirm anlegen und regelmäßig eine Sicherung speichern.</p>
+      </div>
+    </article>
+  </section>
+
+  <!-- ── Bedienung ── -->
+  <section id="anleitung" class="abschnitt abschnitt-flaeche">
+    <header class="abschnitt-kopf">
+      <p class="vorzeile">Bedienungsanleitung</p>
+      <h2>In sechs Schritten startklar</h2>
+      <p>Die Bedienung ist auf allen Geräten gleich. Die Bilder zeigen die Handy-Ansicht mit Demo-Konten; ein Tipp auf ein Bild vergrößert es.</p>
+    </header>
+    <p class="wischen" aria-hidden="true">Zur Seite wischen für alle sechs Schritte <svg class="ic"><use href="#i-pfeil"/></svg></p>
+    <ol class="anleitung">
+      <li class="karte">
+        <figure><picture><img src="bilder/mobil-festlegen-hell.webp" width="780" height="1688" alt="Passwort festlegen mit Stärkeanzeige" loading="lazy" data-gross></picture></figure>
+        <div><h3><span class="nr">1</span>Passwort festlegen</h3>
+          <p>Beim ersten Start ein Passwort mit mindestens 10 Zeichen wählen. Es verschlüsselt alle Codes. Bewahren Sie es in einem Passwort-Manager auf: Ohne Passwort kommt niemand an die Codes, auch Sie nicht.</p></div>
+      </li>
+      <li class="karte">
+        <figure><picture><img src="bilder/mobil-hinzufuegen-hell.webp" width="780" height="1688" alt="Formular Code hinzufügen" loading="lazy" data-gross></picture></figure>
+        <div><h3><span class="nr">2</span>Code hinzufügen</h3>
+          <p>Beim Dienst die Zwei-Faktor-Anmeldung einschalten. Neben dem QR-Code zeigt er meist den <b>Schlüssel</b> („Code kann nicht gescannt werden?“). Auf <b>+</b> tippen und die <code>otpauth://</code>-Adresse oder Aussteller, Konto und Schlüssel einfügen.</p></div>
+      </li>
+      <li class="karte">
+        <figure><picture><img src="bilder/mobil-codes-hell.webp" width="780" height="1688" alt="Liste mit Codes und Restzeit-Ring" loading="lazy" data-gross></picture></figure>
+        <div><h3><span class="nr">3</span>Code verwenden</h3>
+          <p>Code antippen oder anklicken: Er ist kopiert und lässt sich bei der Anmeldung einfügen. Der Ring zeigt die Sekunden bis zum nächsten Code. Kurz vor dem Wechsel steht der nächste Code schon darunter.</p></div>
+      </li>
+      <li class="karte">
+        <figure><picture><img src="bilder/mobil-bearbeiten-hell.webp" width="780" height="1688" alt="Bearbeiten-Ansicht zum Sortieren und Umbenennen" loading="lazy" data-gross></picture></figure>
+        <div><h3><span class="nr">4</span>Ordnen und umbenennen</h3>
+          <p><b>Bearbeiten</b> öffnet die Liste zum Sortieren: am Griff ziehen, mit ↑ ↓ verschieben oder A–Z sortieren. Hier lassen sich Einträge auch umbenennen und löschen. Die Suche findet jeden Eintrag sofort.</p></div>
+      </li>
+      <li class="karte">
+        <figure><picture><img src="bilder/mobil-sicherung-hell.webp" width="780" height="1688" alt="Einstellungen mit Sicherung herunterladen und einspielen" loading="lazy" data-gross></picture></figure>
+        <div><h3><span class="nr">5</span>Sicherung speichern</h3>
+          <p><i>Einstellungen → Sicherung herunterladen</i> erzeugt eine verschlüsselte Datei. Mit <i>Sicherung einspielen</i> holen Sie Ihre Codes auf ein neues Handy oder einen zweiten Rechner. Sichern Sie nach jedem neuen Code.</p></div>
+      </li>
+      <li class="karte">
+        <figure><picture><img src="bilder/mobil-entsperren-hell.webp" width="780" height="1688" alt="Gesperrte App mit Passwortfeld" loading="lazy" data-gross></picture></figure>
+        <div><h3><span class="nr">6</span>Sperren und entsperren</h3>
+          <p>Die App sperrt sich selbst: nach der eingestellten Zeit ohne Bedienung, auf dem Handy auch nach einer Minute im Hintergrund. Das Schloss oben sperrt sofort. Zum Entsperren genügt Ihr Passwort.</p></div>
+      </li>
+    </ol>
+    <aside class="tipp">
+      <svg class="ic" aria-hidden="true"><use href="#i-key"/></svg>
+      <p><b>Gerät wechseln:</b> Auf dem alten Gerät <i>Sicherung herunterladen</i>, die Datei aufs neue Gerät bringen (Kabel, AirDrop, eigene Cloud), dort <i>Sicherung einspielen</i> und das Passwort der Sicherung eingeben. Das klappt zwischen allen drei Apps.</p>
+    </aside>
+  </section>
+
+  <!-- ── Sicherheit ── -->
+  <section id="sicherheit" class="abschnitt">
+    <header class="abschnitt-kopf">
+      <p class="vorzeile">Sicherheit</p>
+      <h2>Ihre Schlüssel verlassen das Gerät nicht</h2>
+    </header>
+    <ul class="raster">
+      <li><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg><h3>Stark verschlüsselt</h3><p>AES-256-GCM. Der Schlüssel entsteht mit PBKDF2 und 600.000 Runden aus Ihrem Passwort und wird nirgends gespeichert.</p></li>
+      <li><svg class="ic" aria-hidden="true"><use href="#i-cloud-off"/></svg><h3>Keine Cloud, kein Konto</h3><p>Es gibt keinen Server, der Ihre Codes kennt. Die Android-App hat nicht einmal das Recht, ins Internet zu gehen.</p></li>
+      <li><svg class="ic" aria-hidden="true"><use href="#i-timer"/></svg><h3>Sperrt sich selbst</h3><p>Nach der eingestellten Zeit, beim Schließen und im Hintergrund. Auf Android sind Bildschirmfotos gesperrt, kopierte Codes verschwinden nach 60 Sekunden.</p></li>
+      <li><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg><h3>Keine Hintertür</h3><p>Auch DEVinDEV kann Ihre Codes nicht öffnen. Die Kehrseite: Wer das Passwort vergisst, verliert die Codes. Deshalb gibt es die Sicherung.</p></li>
+      <li><svg class="ic" aria-hidden="true"><use href="#i-badge"/></svg><h3>Signiert und prüfbar</h3><p>Die APK trägt die Release-Signatur von DEVinDEV. Prüfsummen und Fingerabdruck stehen bei jedem Download.</p></li>
+      <li><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg><h3>Eigene Adresse</h3><p>Die Web-App läuft auf auth.verlegerei.de, getrennt von anderen Seiten, lädt nur eigene Dateien und prüft jede vor dem Start.</p></li>
+    </ul>
+  </section>
+
+  <!-- ── Fragen ── -->
+  <section id="fragen" class="abschnitt abschnitt-flaeche">
+    <header class="abschnitt-kopf">
+      <p class="vorzeile">Häufige Fragen</p>
+      <h2>Kurz beantwortet</h2>
+    </header>
+    <div class="fragen">
+      <details><summary>Was kostet der Authenticator?</summary><p>Nichts. Es gibt kein Abo, kein Konto und keine Werbung.</p></details>
+      <details><summary>Warum nicht aus dem Play Store, App Store oder Chrome Web Store?</summary><p>Die Apps werden direkt von DEVinDEV verteilt. Deshalb fragt Android nach „Unbekannten Apps“ und Chrome nach dem Entwicklermodus. Auf dem iPhone ersetzt die Web-App den App Store: Sie wird über Safari zum Home-Bildschirm hinzugefügt.</p></details>
+      <details><summary>Kann die App QR-Codes scannen?</summary><p>Nein, sie nutzt bewusst keine Kamera. Fast jeder Dienst zeigt neben dem QR-Code den Schlüssel als Text an (oft unter „Code kann nicht gescannt werden?“). Diesen Schlüssel oder die <code>otpauth://</code>-Adresse fügen Sie mit <b>+</b> ein.</p></details>
+      <details><summary>Welche Dienste funktionieren?</summary><p>Alle, die zeitbasierte Codes nach dem Standard TOTP anbieten, z.&nbsp;B. Google, Microsoft, GitHub, Nextcloud, Banken-Portale mit „Authenticator-App“ und verlegerei.de. 6, 7 oder 8 Stellen, SHA-1, SHA-256 und SHA-512 werden unterstützt.</p></details>
+      <details><summary>Ich habe mein Passwort vergessen.</summary><p>Dann lassen sich die Codes nicht wiederherstellen. Es gibt keine Hintertür. Sie können eine Sicherung einspielen, deren Passwort Sie kennen, oder alles löschen und die Zwei-Faktor-Anmeldung bei den Diensten neu einrichten (meist mit den Wiederherstellungscodes des Dienstes).</p></details>
+      <details><summary>Wie komme ich mit meinen Codes auf ein neues Gerät?</summary><p>Über die verschlüsselte Sicherungsdatei: auf dem alten Gerät herunterladen, auf dem neuen einspielen. Das klappt zwischen Chrome, Android und iPhone in jeder Richtung.</p></details>
+      <details><summary>Chrome zeigt einen Hinweis zum Entwicklermodus.</summary><p>Der Hinweis erscheint bei Erweiterungen, die nicht aus dem Web Store kommen. Sie können ihn schließen. Die Erweiterung bleibt aktiv, solange ihr Ordner an seinem Platz liegt.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer class="fuss">
+  <div class="fuss-innen">
+    <a class="marke" href="#oben"><img src="logo64.jpg" width="32" height="32" alt=""><span>DEVinDEV <b>Authenticator</b></span></a>
+    <p>Version 1.1.1 · Stand __STAND__ · lokal, verschlüsselt</p>
+    <nav aria-label="Rechtliches"><a href="https://verlegerei.de/impressum" rel="noopener">Impressum</a><a href="https://verlegerei.de/datenschutz" rel="noopener">Datenschutz</a></nav>
+  </div>
+</footer>
+
+<button class="nach-oben" type="button" aria-label="Nach oben" title="Nach oben" hidden><svg class="ic" aria-hidden="true"><use href="#i-pfeil"/></svg></button>
+
+<dialog class="gross" aria-label="Vergrößerte Ansicht">
+  <img alt="">
+  <button class="knopf knopf-rand knopf-klein" type="button" data-schliessen>Schließen</button>
+</dialog>
+</body>
+</html>
