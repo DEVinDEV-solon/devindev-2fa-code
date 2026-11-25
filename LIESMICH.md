@@ -92,3 +92,12 @@ python -m http.server 8863 --bind 127.0.0.1 --directory "D:/zarbot/tenants/admin
 ```
 
 Dann `http://127.0.0.1:8863/pruefung/index.html` öffnen (`?seite=app` für die volle Seite) und „Automatische Prüfung“ klicken. Die Attrappe speichert im `localStorage` des Prüfstands, nie in Chrome.
+
+## Eigenes Repo „DEVinDEV 2FA Code“
+Dieser Ordner wird zusätzlich als eigenes privates Repo veröffentlicht: https://github.com/DEVinDEV-solon/devindev-2fa-code (Startseite = `README.md` mit `.github/startseite.png`).
+Die Quelle bleibt hier im admin-Repo. Nach einem Commit hier übernimmt man den Stand so (im admin-Repo ausführen):
+
+```powershell
+git subtree split --prefix="scripts/Authenticator Chrome Plugin" -b devindev-2fa
+git push 2fa devindev-2fa:main
+```
