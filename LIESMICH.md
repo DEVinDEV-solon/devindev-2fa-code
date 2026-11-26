@@ -1,6 +1,6 @@
 # DEVinDEV Authenticator (Chrome-Erweiterung)
 
-Stand 26.11.2026 · Version 1.2.0 · Manifest V3, ohne Build-Schritt. Einzige Fremdbibliothek ist jsQR 1.4.0 (Apache-2.0, `lib/jsqr.js`) für den QR-Scanner.
+Stand 26.11.2026 · Version 1.2.1 · Manifest V3, ohne Build-Schritt. Einzige Fremdbibliothek ist jsQR 1.4.0 (Apache-2.0, `lib/jsqr.js`) für den QR-Scanner.
 
 ## Was sie kann
 1. **Codes:** 2FA-Codes (TOTP nach RFC 6238) wie der Authenticator aus dem Chrome Web Store, der als Muster diente:
@@ -17,15 +17,16 @@ Stand 26.11.2026 · Version 1.2.0 · Manifest V3, ohne Build-Schritt. Einzige Fr
    - Nach 3 Fehlversuchen wachsende Wartezeit (max. 60 s) — **seit 1.1.1 für alle Wege, auf denen ein Passwort geprüft wird** (Entsperren, Passwort ändern, Sicherung einspielen), und der Zähler liegt in `chrome.storage.local`, überlebt also einen Neustart von Chrome
    - **Passwort ändern geht nur bei entsperrter Sitzung** (seit 1.1.1) — der gesperrte Zustand ist über diesen Weg nicht mehr angreifbar
    - Unverschlüsselte Altdaten in `chrome.storage.local` werden beim Festlegen bzw. Entsperren verschlüsselt übernommen; Klartext wird erst nach dem Speichern des Tresors gelöscht, unlesbare Einträge bleiben unverändert liegen
-3. **Erscheinungsbild:** Hell / Dunkel / System (folgt `prefers-color-scheme`), Knopf in der Kopfleiste und unter Einstellungen; gespeichert als `thema` (nicht geheim).
-4. **Hilfe** über das ?-Symbol.
-5. **Verbindungen:** Anmeldung an MCP-Servern mit OAuth 2.1:
+3. **Updates (seit 1.2.1):** Einstellungen → „Updates“. Chrome fragt höchstens einmal am Tag `https://verlegerei.de/assets/app/authenticator-version.json` ab (ohne Cookies, ohne Referrer, nur Versionsnummern; gebaut von `Share-Webseite\bauen.ps1 -Verlegerei`) und zeigt bei neuerer Version oben einen Hinweis mit „Herunterladen“ (ausblendbar je Version). Die Web-App meldet den Wechsel des Service Workers mit „Neu laden“. Android hat kein Internet: „Download-Seite öffnen“ startet den Browser mit `auth.verlegerei.de/share/?android=<Version>`, die Seite vergleicht die Version.
+4. **Erscheinungsbild:** Hell / Dunkel / System (folgt `prefers-color-scheme`), Knopf in der Kopfleiste und unter Einstellungen; gespeichert als `thema` (nicht geheim).
+5. **Hilfe** über das ?-Symbol.
+6. **Verbindungen:** Anmeldung an MCP-Servern mit OAuth 2.1:
    - Ablauf: Erkennung (RFC 9728, RFC 8414), Selbst-Registrierung (RFC 7591), PKCE S256, `resource` (RFC 8707), `iss`-Prüfung (RFC 9207)
    - Voreingestellt ist der Verlags-MCP der Verlegerei (`https://verlegerei.de/mcp`), andere Server sind möglich
    - „Werkzeuge anzeigen“ prüft die Verbindung und listet die Werkzeuge; auf der vollen Seite lassen sie sich aufrufen
    - Zugänge erneuern sich selbst
    - „Trennen“ widerruft den Zugang beim Server
-6. **Einstellungen:**
+7. **Einstellungen:**
    - automatische Sperre nach 1 min … 24 h oder „erst beim Schließen von Chrome“
    - Passwort ändern (volle Seite)
    - verschlüsselte Sicherung herunterladen und einspielen (Export/Import)
@@ -95,7 +96,7 @@ python -m http.server 8863 --bind 127.0.0.1 --directory "D:/zarbot/tenants/admin
 
 Dann `http://127.0.0.1:8863/pruefung/index.html` öffnen (`?seite=app` für die volle Seite) und „Automatische Prüfung“ klicken. Die Attrappe speichert im `localStorage` des Prüfstands, nie in Chrome.
 
-QR-Scanner Ende-zu-Ende (Chrome ohne Fenster, Test-Kamera, Wegwerfprofil; vorher Web-App und APK bauen): `node pruefung/qr-test.mjs`, mit `--live` läuft der Web-App-Teil gegen https://auth.verlegerei.de/.
+QR-Scanner Ende-zu-Ende (Chrome ohne Fenster, Test-Kamera, Wegwerfprofil; vorher Web-App und APK bauen): `node pruefung/qr-test.mjs`, mit `--live` läuft der Web-App-Teil gegen https://auth.verlegerei.de/. Der Test prüft auch die Update-Hinweise (Chrome mit abgefangener version.json, Web-App mit echtem Wechsel des Service Workers, Android-Knopf, Rückmeldung der Share-Seite).
 
 ## Eigenes Repo „DEVinDEV 2FA Code“
 Dieser Ordner wird zusätzlich als eigenes privates Repo veröffentlicht: https://github.com/DEVinDEV-solon/devindev-2fa-code (Startseite = `README.md` mit `.github/startseite.png`).

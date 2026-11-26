@@ -1,14 +1,14 @@
 # DEVinDEV Authenticator für Chrome (PC und Mac)
 
-Version 1.2.0 · Chrome 116 oder neuer. Läuft auch in Edge, Brave und anderen Chromium-Browsern.
+Version 1.2.1 · Chrome 116 oder neuer. Läuft auch in Edge, Brave und anderen Chromium-Browsern.
 
 Die Erweiterung erzeugt 2FA-Codes (TOTP) wie Google Authenticator. Alles bleibt verschlüsselt auf Ihrem Rechner, nichts geht an einen Server.
 
 ## Installieren
-1. **`DEVinDEV-Authenticator-Chrome-1.2.0.zip` entpacken.** Den entpackten Ordner an einen festen Ort legen, z. B. unter „Dokumente“. Chrome lädt die Erweiterung aus diesem Ordner: wird er gelöscht oder verschoben, ist die Erweiterung weg.
+1. **`DEVinDEV-Authenticator-Chrome-1.2.1.zip` entpacken.** Den entpackten Ordner an einen festen Ort legen, z. B. unter „Dokumente“. Chrome lädt die Erweiterung aus diesem Ordner: wird er gelöscht oder verschoben, ist die Erweiterung weg.
 2. In Chrome die Adresse **`chrome://extensions`** öffnen (in Edge `edge://extensions`).
 3. Oben rechts den **Entwicklermodus** einschalten.
-4. **„Entpackte Erweiterung laden“** klicken und den Ordner `DEVinDEV-Authenticator-Chrome-1.2.0` wählen (den Ordner, in dem `manifest.json` liegt).
+4. **„Entpackte Erweiterung laden“** klicken und den Ordner `DEVinDEV-Authenticator-Chrome-1.2.1` wählen (den Ordner, in dem `manifest.json` liegt).
 5. Über das Puzzle-Symbol in der Leiste die Erweiterung **anheften**. Kurzbefehl zum Öffnen: **Alt+Umschalt+A**.
 6. Beim ersten Öffnen ein **Passwort** festlegen.
 
@@ -25,4 +25,6 @@ Chrome zeigt beim Start gelegentlich einen Hinweis auf Erweiterungen im Entwickl
 - **Passwort vergessen = Codes verloren.** Es gibt keine Hintertür. Deshalb regelmäßig über Einstellungen → **Sicherung herunterladen** sichern.
 
 ## Update
+Gibt es eine neue Version, zeigt das Fenster der Erweiterung oben einen Hinweis mit **Herunterladen** (die Erweiterung fragt dafür einmal am Tag bei verlegerei.de die Versionsnummer ab, ohne Cookies). Einstellungen → **Updates** → **Jetzt prüfen** sucht sofort.
+
 Neue Version entpacken, den alten Ordner durch den neuen ersetzen (gleicher Ort), dann in `chrome://extensions` bei der Erweiterung auf **Neu laden** (Kreispfeil) klicken. Die Codes bleiben erhalten. Wer sicher gehen will, lädt vorher eine Sicherung herunter.

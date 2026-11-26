@@ -46,6 +46,8 @@ import java.util.Map;
 public class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
     private static final String START = "https://" + HOST + "/www/index.html";
+    /** Download-Seite fuer Updates; wird im Browser geoeffnet (die App selbst hat kein Internet). */
+    private static final String UPDATE_SEITE = "https://auth.verlegerei.de/share/";
     /** Nach so langer Zeit im Hintergrund wird beim Zurueckkehren gesperrt. */
     private static final long SPERRE_NACH_HINTERGRUND_MS = 60_000;
     /** Kopierter Code wird nach dieser Zeit aus der Zwischenablage entfernt (Codes gelten ohnehin nur 30 s). */
@@ -319,7 +321,27 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String version() {
-            return "1.2.0";
+            try {
+                String v = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+                return v != null && v.matches("[0-9]{1,3}[.][0-9]{1,3}[.][0-9]{1,3}") ? v : "";
+            } catch (Exception e) {
+                return "";
+            }
+        }
+
+        /** Oeffnet die Download-Seite im Browser; Adresse fest, nur die eigene Versionsnummer wird angehaengt. */
+        @JavascriptInterface
+        public void updateSeite() {
+            String v = version();
+            haupt.post(() -> {
+                Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(UPDATE_SEITE + (v.isEmpty() ? "" : "?android=" + v) + "#android"));
+                i.addCategory(Intent.CATEGORY_BROWSABLE);
+                try {
+                    startActivity(i);
+                } catch (Exception e) {
+                    meldung("Kein Browser gefunden. Adresse: auth.verlegerei.de/share", false);
+                }
+            });
         }
     }
 }

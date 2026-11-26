@@ -7,6 +7,8 @@
 <meta name="description" content="Kostenloser Authenticator für 2FA-Codes (TOTP): Chrome-Erweiterung, Android-App und iPhone-Web-App. Verschlüsselt auf Ihrem Gerät, ohne Konto und ohne Cloud.">
 <meta name="theme-color" content="#ffffff">
 <meta name="referrer" content="no-referrer">
+<meta name="version-chrome" content="__VERSION_CHROME__">
+<meta name="version-android" content="__VERSION_ANDROID__">
 <link rel="icon" href="favicon.ico">
 <link rel="apple-touch-icon" href="../symbole/apple-touch-icon.png">
 <link rel="stylesheet" href="share.css">
@@ -58,7 +60,7 @@
   <!-- ── Start ── -->
   <section class="held">
     <div class="held-text">
-      <p class="vorzeile"><span class="punkt" aria-hidden="true"></span> Kostenlos · Version 1.2.0 · ohne Konto</p>
+      <p class="vorzeile"><span class="punkt" aria-hidden="true"></span> Kostenlos · Version 1.2.1 · ohne Konto</p>
       <h1>Ihre 2FA-Codes.<br><span>Verschlüsselt auf Ihrem Gerät.</span></h1>
       <p class="einleitung">Der DEVinDEV Authenticator erzeugt die Sicherheitscodes für Ihre Anmeldungen, so wie Google oder Microsoft Authenticator. Ohne Cloud, ohne Werbung, ohne Tracking. Für Chrome, Android und iPhone.</p>
       <div class="held-knoepfe">
@@ -94,6 +96,7 @@
     <header class="abschnitt-kopf">
       <p class="vorzeile">Download</p>
       <h2>Wählen Sie Ihr Gerät</h2>
+      <p class="update-stand" data-update-stand role="status" hidden></p>
       <p>Jede App läuft für sich und hat ihren eigenen, verschlüsselten Tresor. Codes nehmen Sie über eine Sicherungsdatei von einem Gerät aufs andere mit.</p>
     </header>
 
@@ -129,7 +132,7 @@
         <h3>Chrome-Erweiterung</h3>
         <p class="eckdaten">Windows, Mac, Linux · Chrome 116+, Edge, Brave · __ZIP_GROESSE__</p>
         <div class="laden">
-          <a class="knopf knopf-gross" href="download/DEVinDEV-Authenticator-Chrome-1.2.0.zip" download>
+          <a class="knopf knopf-gross" href="download/DEVinDEV-Authenticator-Chrome-1.2.1.zip" download>
             <svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Erweiterung herunterladen (.zip)
           </a>
         </div>
@@ -138,7 +141,7 @@
           <li><b>Zip entpacken</b> und den Ordner an einen festen Ort legen, z.&nbsp;B. „Dokumente“. Chrome lädt die Erweiterung aus diesem Ordner.</li>
           <li>In der Adresszeile <code>chrome://extensions</code> öffnen (Edge: <code>edge://extensions</code>).</li>
           <li>Oben rechts den <b>Entwicklermodus</b> einschalten.</li>
-          <li><b>„Entpackte Erweiterung laden“</b> klicken und den Ordner <code>DEVinDEV-Authenticator-Chrome-1.2.0</code> wählen.</li>
+          <li><b>„Entpackte Erweiterung laden“</b> klicken und den Ordner <code>DEVinDEV-Authenticator-Chrome-1.2.1</code> wählen.</li>
           <li>Über das Puzzle-Symbol <b>anheften</b>, öffnen und ein Passwort festlegen.</li>
         </ol>
         <figure class="bildschirm">
@@ -168,7 +171,7 @@
         <h3>Android-App</h3>
         <p class="eckdaten">Android 8.0 oder neuer · nur Kamera (QR-Scan), kein Internet · __APK_GROESSE__</p>
         <div class="laden">
-          <a class="knopf knopf-gross" href="download/DEVinDEV-Authenticator-Android-1.2.0.apk" download type="application/vnd.android.package-archive">
+          <a class="knopf knopf-gross" href="download/DEVinDEV-Authenticator-Android-1.2.1.apk" download type="application/vnd.android.package-archive">
             <svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>App herunterladen (.apk)
           </a>
         </div>
@@ -298,6 +301,7 @@
       <details><summary>Kann die App QR-Codes scannen?</summary><p>Ja. Android und iPhone nutzen die Kamera, das iPhone liest auch ein Foto oder einen Screenshot. Die Chrome-Erweiterung liest den QR-Code im sichtbaren Teil der aktuellen Webseite, und zwar nur nach Ihrem Klick. Das Bild wird nur im Gerät ausgewertet, weder gespeichert noch gesendet. Übernommen werden nur 2FA-Codes (<code>otpauth://totp/</code>). Ohne Kamera geht es weiter mit dem Schlüssel als Text.</p></details>
       <details><summary>Welche Dienste funktionieren?</summary><p>Alle, die zeitbasierte Codes nach dem Standard TOTP anbieten, z.&nbsp;B. Google, Microsoft, GitHub, Nextcloud, Banken-Portale mit „Authenticator-App“ und verlegerei.de. 6, 7 oder 8 Stellen, SHA-1, SHA-256 und SHA-512 werden unterstützt.</p></details>
       <details><summary>Ich habe mein Passwort vergessen.</summary><p>Dann lassen sich die Codes nicht wiederherstellen. Es gibt keine Hintertür. Sie können eine Sicherung einspielen, deren Passwort Sie kennen, oder alles löschen und die Zwei-Faktor-Anmeldung bei den Diensten neu einrichten (meist mit den Wiederherstellungscodes des Dienstes).</p></details>
+      <details><summary>Wie bekomme ich Updates?</summary><p>Die iPhone-Web-App aktualisiert sich selbst und zeigt danach „Neu laden“. Die Chrome-Erweiterung meldet neue Versionen oben im Fenster; dafür fragt sie einmal am Tag nur die Versionsnummer bei verlegerei.de ab. Die Android-App hat kein Internet: Unter Einstellungen → Updates öffnet „Download-Seite öffnen“ diese Seite und zeigt, ob Ihre Version aktuell ist. Bei Chrome und Android bleiben die Codes beim Update erhalten. Ausnahme: Die Android-Version 1.1.0 vom 24.11.2026 war anders signiert. Von ihr zieht man einmalig über die Sicherung um: Sicherung herunterladen, alte App deinstallieren, neue installieren, Sicherung einspielen.</p></details>
       <details><summary>Wie komme ich mit meinen Codes auf ein neues Gerät?</summary><p>Über die verschlüsselte Sicherungsdatei: auf dem alten Gerät herunterladen, auf dem neuen einspielen. Das klappt zwischen Chrome, Android und iPhone in jeder Richtung.</p></details>
       <details><summary>Chrome zeigt einen Hinweis zum Entwicklermodus.</summary><p>Der Hinweis erscheint bei Erweiterungen, die nicht aus dem Web Store kommen. Sie können ihn schließen. Die Erweiterung bleibt aktiv, solange ihr Ordner an seinem Platz liegt.</p></details>
     </div>
@@ -307,7 +311,7 @@
 <footer class="fuss">
   <div class="fuss-innen">
     <a class="marke" href="#oben"><img src="logo64.jpg" width="32" height="32" alt=""><span>DEVinDEV <b>Authenticator</b></span></a>
-    <p>Version 1.2.0 · Stand __STAND__ · lokal, verschlüsselt</p>
+    <p>Version 1.2.1 · Stand __STAND__ · lokal, verschlüsselt</p>
     <nav aria-label="Rechtliches"><a href="https://verlegerei.de/impressum" rel="noopener">Impressum</a><a href="https://verlegerei.de/datenschutz" rel="noopener">Datenschutz</a></nav>
   </div>
 </footer>

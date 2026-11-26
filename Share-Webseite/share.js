@@ -17,8 +17,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const geraet = ios ? 'iphone' : android ? 'android' : 'chrome';
   const NAMEN = { chrome: 'Computer', android: 'Android', iphone: 'iPhone/iPad' };
   const CTA = {
-    chrome: { text: 'Für Chrome herunterladen', href: 'download/DEVinDEV-Authenticator-Chrome-1.2.0.zip', laden: true },
-    android: { text: 'Für Android herunterladen', href: 'download/DEVinDEV-Authenticator-Android-1.2.0.apk', laden: true },
+    chrome: { text: 'Für Chrome herunterladen', href: 'download/DEVinDEV-Authenticator-Chrome-1.2.1.zip', laden: true },
+    android: { text: 'Für Android herunterladen', href: 'download/DEVinDEV-Authenticator-Android-1.2.1.apk', laden: true },
     iphone: { text: 'Web-App für iPhone öffnen', href: '/', laden: false },
   };
   const tabs = $$('[role="tab"]');
@@ -86,6 +86,27 @@ document.addEventListener('DOMContentLoaded', () => {
     return false;
   };
   if (!ausAdresse()) waehlen(geraet, { adresse: false });
+
+  // Von der App aus geöffnet (?android=1.2.0 bzw. ?chrome=1.2.0): installierte mit aktueller Version vergleichen
+  const stand = $('[data-update-stand]');
+  const MUSTER = /^\d{1,3}\.\d{1,3}\.\d{1,3}$/;
+  const neuer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false; };
+  const frage = new URLSearchParams(location.search);
+  for (const app of ['android', 'chrome']) {
+    const da = frage.get(app);
+    const aktuell = $(`meta[name="version-${app}"]`)?.content || '';
+    if (!da || !MUSTER.test(da) || !MUSTER.test(aktuell)) continue;
+    const name = app === 'android' ? 'Android-App' : 'Chrome-Erweiterung';
+    if (neuer(aktuell, da)) {
+      stand.textContent = `Ihre ${name} hat Version ${da}. Neu ist Version ${aktuell}: unten herunterladen und ${app === 'android' ? 'über die alte App installieren, die Codes bleiben' : 'den alten Ordner ersetzen, dann in chrome://extensions „Neu laden“'}.`;
+      stand.classList.add('neu');
+    } else {
+      stand.textContent = `Ihre ${name} ist aktuell (Version ${da}).`;
+    }
+    stand.hidden = false;
+    waehlen(app, { adresse: false });
+    break;
+  }
   addEventListener('hashchange', ausAdresse);
 
   // Link kopieren

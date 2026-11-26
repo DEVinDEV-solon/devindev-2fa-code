@@ -132,7 +132,7 @@ ul.codes .wer strong, ul.codes .wer span { white-space: nowrap; overflow: hidden
 .code:hover { color: var(--rot); }
 .naechster { font-size: 11px; color: var(--leise); font-family: ui-monospace, Consolas, monospace; }
 .ring { --anteil: 1; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; color: var(--leise); flex: none;
-  background: radial-gradient(var(--flaeche) 58%, transparent 60%), conic-gradient(var(--text) calc(var(--anteil) * 360deg), var(--linie) 0); }
+  background: radial-gradient(var(--flaeche) 58%, transparent 60%), conic-gradient(var(--ok) calc(var(--anteil) * 360deg), var(--linie) 0); }
 .ring.knapp { background: radial-gradient(var(--flaeche) 58%, transparent 60%), conic-gradient(var(--rot) calc(var(--anteil) * 360deg), var(--linie) 0); color: var(--rot); }
 .kopieren:hover { color: var(--rot); }
 /* Bearbeiten-Modus */
@@ -174,3 +174,19 @@ dialog.scanner { width: min(420px, calc(100vw - 16px)); padding: 14px; }
 .sucher .rahmen { position: absolute; inset: 14%; border: 3px solid #fff; border-radius: 14px; box-shadow: 0 0 0 999px #0007; pointer-events: none; }
 dialog.scanner .leiste { justify-content: space-between; gap: 8px; }
 dialog.scanner .leiste .zweit { display: inline-flex; align-items: center; gap: 7px; }
+
+/* Update-Hinweis */
+.update { display: flex; align-items: center; gap: 8px; margin: 10px 12px 0; padding: 6px 6px 6px 11px; border-radius: 7px; background: var(--rot-zart); border-left: 3px solid var(--rot); font-size: 13px; }
+.update span { flex: 1; }
+.update .klein { background: var(--rot); border-color: var(--rot); color: #fff; font-weight: 600; }
+.update .klein:hover { background: var(--rot-hell); }
+
+/* Akzente: Plus und Kopieren pink, Ablaufring grün (in den letzten Sekunden weiter rot) */
+:root { --pink: #e6007e; --pink-hell: #ff2d95; --pink-zart: #fde6f2; }
+:root[data-thema="dunkel"] { --pink: #ff3fa0; --pink-hell: #ff70b8; --pink-zart: #3a0f24; }
+@media (prefers-color-scheme: dark) { :root[data-thema="system"] { --pink: #ff3fa0; --pink-hell: #ff70b8; --pink-zart: #3a0f24; } }
+.icon.plus { background: var(--pink); border-color: var(--pink); color: #fff; }
+.icon.plus:hover { background: var(--pink-hell); border-color: var(--pink-hell); }
+.icon.plus svg.ic { stroke-width: 2.6; }
+.icon.nackt.kopieren { color: var(--pink); }
+.icon.nackt.kopieren:hover { color: var(--pink-hell); background: var(--pink-zart); }

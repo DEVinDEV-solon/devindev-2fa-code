@@ -90,8 +90,20 @@ function herunterladen(dateiname, text) {
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 }
 
+// Updates: der Service Worker lädt neue Versionen selbst (sw.js, skipWaiting). Übernimmt ein neuer Worker eine schon
+// gesteuerte Seite, zeigt ui.js einen Hinweis zum Neuladen. Beim Zurückkehren in die App höchstens stündlich nachsehen.
+let swAnmeldung = null;
+let swGeprueft = Date.now();
+const swHatteSteuerung = !!navigator.serviceWorker?.controller;
+
 globalThis.__plattform = {
   name: 'pwa',
+  async updatePruefen() {
+    if (!swAnmeldung) return 'offline';
+    await swAnmeldung.update();
+    swGeprueft = Date.now();
+    return swAnmeldung.installing || swAnmeldung.waiting ? 'neu' : 'aktuell';
+  },
   // iPhone: Teilen-Menü mit „In Dateien sichern“; wo das nicht geht, normaler Download
   async speichern(dateiname, text) {
     const datei = new File([text], dateiname, { type: 'application/json' });
@@ -116,12 +128,16 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) { versteckt = Date.now(); return; }
   const lange = versteckt && Date.now() - versteckt > SPERRE_NACH_HINTERGRUND_MS;
   versteckt = 0;
+  if (swAnmeldung && Date.now() - swGeprueft > 60 * 60 * 1000) { swGeprueft = Date.now(); swAnmeldung.update().catch(() => {}); }
   if (lange) { alarmAusloesen('sperre'); return; }
   for (const [n, wann] of Object.entries(alarme)) if (Date.now() >= wann) alarmAusloesen(n);
 });
 
 // Offline-Betrieb und Schutz vor Speicher-Räumung
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js', { scope: './' }).then((r) => { swAnmeldung = r; }).catch(() => {});
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (swHatteSteuerung) globalThis.__updateGeladen?.(); });
+}
 navigator.storage?.persist?.().catch(() => {});
 
 document.body.dataset.plattform = 'pwa';

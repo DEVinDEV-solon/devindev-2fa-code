@@ -34,4 +34,4 @@ Der DEVinDEV Authenticator erzeugt die Sicherheitscodes für Ihre Anmeldungen (T
 
 Ausführlich: [LIESMICH.md](LIESMICH.md) · Sicherheitsprüfung: [SICHERHEITSPRUEFUNG-2026-11-24.md](SICHERHEITSPRUEFUNG-2026-11-24.md)
 
-Version 1.2.0 · DEVinDEV
+Version 1.2.1 · DEVinDEV

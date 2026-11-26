@@ -5,6 +5,8 @@
 //   2. Web-App: Kamera (Chromes Test-Kamera spielt ein Bild mit QR-Code ab), Kamera aus nach Treffer und nach „Abbrechen“,
 //      „Foto oder Screenshot“ mit fremdem, Sammel-Export- und gültigem QR-Code
 //   3. Android-Oberfläche: Kamera, kein Knopf „Foto oder Screenshot“
+// Außerdem die Update-Hinweise: Chrome (version.json abgefangen), Web-App (echter Wechsel des Service Workers),
+// Android-Knopf „Download-Seite öffnen“ (Java-Schnittstelle nachgestellt) und die Rückmeldung der Share-Seite.
 // Vorher Apple-APP\bauen.ps1 und Android-APP\bauen.ps1 einmal laufen lassen.
 //   node pruefung/qr-test.mjs            (--live: Web-App-Teil gegen https://auth.verlegerei.de/, nur Wegwerfprofil)
 import { spawn } from 'node:child_process';
@@ -71,6 +73,7 @@ for (const [n, t] of Object.entries(FOTOS)) fs.writeFileSync(path.join(tmp, `${n
 // ── Testserver nur auf 127.0.0.1: Plugin-Ordner + Testseiten mit QR-Code ──
 const SEITEN = { gueltig: URI_SEITE, fremd: FREMD, migration: MIGRATION };
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.svg': 'image/svg+xml' };
+let swZusatz = '';
 const server = http.createServer((q, a) => {
   const u = new URL(q.url, 'http://127.0.0.1');
   const m = u.pathname.match(/^\/qr-seite\/(\w+)(\.png)?$/);
@@ -80,6 +83,10 @@ const server = http.createServer((q, a) => {
     return a.end(`<!doctype html><meta charset="utf-8"><title>2FA einrichten</title><body style="font:16px system-ui;margin:40px">
       <h1>Zwei-Faktor-Anmeldung einrichten</h1><p>Scannen Sie diesen QR-Code mit Ihrer Authenticator-App.</p>
       ${m[1] === 'leer' ? '<p>(hier ist kein QR-Code)</p>' : `<img src="/qr-seite/${m[1]}.png" alt="QR-Code">`}</body>`);
+  }
+  if (u.pathname === '/Apple-APP/web-app/sw.js' && swZusatz) {
+    a.writeHead(200, { 'content-type': MIME['.js'], 'cache-control': 'no-store' });
+    return a.end(fs.readFileSync(path.join(PLUGIN, 'Apple-APP', 'web-app', 'sw.js'), 'utf8') + `\n// Test ${swZusatz}\n`);
   }
   const datei = path.join(PLUGIN, decodeURIComponent(u.pathname));
   if (!datei.startsWith(PLUGIN + path.sep) || !fs.existsSync(datei) || !fs.statSync(datei).isFile()) { a.writeHead(404); return a.end(); }
@@ -114,8 +121,10 @@ chrome.stdio[4].on('data', (d) => {
     const m = JSON.parse(puffer.slice(0, i));
     puffer = puffer.slice(i + 1);
     if (m.id && offen.has(m.id)) { const w = offen.get(m.id); offen.delete(m.id); m.error ? w.nein(new Error(m.error.message)) : w.ja(m.result); }
+    else if (m.method) for (const h of ereignisse) h(m);
   }
 });
+const ereignisse = [];
 const senden = (method, params = {}, sessionId) => {
   const id = ++nr;
   chrome.stdio[3].write(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) }) + '\0');
@@ -146,7 +155,7 @@ const KAMERA_SPION = `(() => { const md = navigator.mediaDevices; if (!md) retur
     else s = await o(c);
     window.__stroeme.push(s); return s; }; })();`;
 
-async function seite(url, { w = 400, h = 700, mobil = false, vorher = '', fenster = false } = {}) {
+async function seite(url, { w = 400, h = 700, mobil = false, vorher = '', fenster = false, versionJson = null } = {}) {
   const { targetId } = await senden('Target.createTarget', { url: 'about:blank', newWindow: fenster });
   const { sessionId } = await senden('Target.attachToTarget', { targetId, flatten: true });
   const s = (m, p) => senden(m, p, sessionId);
@@ -155,6 +164,18 @@ async function seite(url, { w = 400, h = 700, mobil = false, vorher = '', fenste
   await s('DOM.enable');
   await s('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: mobil });
   if (vorher) await s('Page.addScriptToEvaluateOnNewDocument', { source: vorher });
+  const abfragen = { n: 0 };
+  if (versionJson) {
+    // Update-Quelle der Erweiterung (verlegerei.de) im Test beantworten, nichts geht ins Netz
+    ereignisse.push((m) => {
+      if (m.method !== 'Fetch.requestPaused' || m.sessionId !== sessionId) return;
+      abfragen.n++;
+      abfragen.cookie = Object.keys(m.params.request.headers || {}).some((k) => k.toLowerCase() === 'cookie');
+      const body = Buffer.from(versionJson()).toString('base64');
+      senden('Fetch.fulfillRequest', { requestId: m.params.requestId, responseCode: 200, responseHeaders: [{ name: 'Content-Type', value: 'application/json' }], body }, sessionId);
+    });
+    await s('Fetch.enable', { patterns: [{ urlPattern: 'https://verlegerei.de/assets/app/authenticator-version.json*' }] });
+  }
   const js = async (ausdruck) => {
     const r = await s('Runtime.evaluate', { expression: `(async () => { ${HELFER}; ${ausdruck} })()`, awaitPromise: true, returnByValue: true, userGesture: true });
     if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
@@ -163,7 +184,7 @@ async function seite(url, { w = 400, h = 700, mobil = false, vorher = '', fenste
   await s('Page.navigate', { url });
   await warte(500);
   await js('await bis(() => document.readyState === "complete" && document.querySelector("#inhalt")?.childElementCount);');
-  return { s, js, zu: () => senden('Target.closeTarget', { targetId }) };
+  return { s, js, abfragen, zu: () => senden('Target.closeTarget', { targetId }) };
 }
 
 let fehler = 0;
@@ -185,6 +206,11 @@ try {
       return o(t.windowId, typeof a === 'object' ? a : b); }; })();`;
   const popup = await seite(`chrome-extension://${id}/popup.html`, { w: 400, h: 600, vorher: UMLEITUNG, fenster: true });
   await popup.js(ANMELDEN);
+  if (process.argv.includes('--live')) {
+    // echte Update-Abfrage der Erweiterung bei verlegerei.de (beim Öffnen des Popups ausgelöst)
+    const u = await popup.js(`for (let i = 0; i < 150; i++) { const { updatePruefung: x } = await chrome.storage.local.get('updatePruefung'); if (x) return x; await warte(100); } return null;`);
+    pruefe('Live: Erweiterung liest authenticator-version.json von verlegerei.de', /^\d+\.\d+\.\d+$/.test(u?.neu || '') && u.geprueft > 0, JSON.stringify(u));
+  }
   pruefe('Popup: Knopf „QR-Code auf dieser Seite lesen“ da, kein Kamera-Knopf', await popup.js(`return !!knopf('QR-Code auf dieser Seite lesen') && !knopf('QR-Code scannen');`));
   const lesen = (n) => popup.js(`uri().value = ''; knopf('QR-Code auf dieser Seite lesen').click();
     await bis(() => knopf('QR-Code auf dieser Seite lesen') && (uri().value || meldung()), 20000); return { uri: uri().value, meldung: meldung() };`);
@@ -216,6 +242,38 @@ try {
   pruefe('Volle Seite: Tipp statt Knopf', await voll.js(`document.querySelector('button[title="Code hinzufügen"]').click(); await bis(() => uri());
     return !knopf('QR-Code auf dieser Seite lesen') && [...document.querySelectorAll('p.leise')].some((p) => p.textContent.includes('QR-Code auf dieser Seite lesen'));`));
   await voll.zu();
+
+  // ── Update-Hinweis Chrome ──
+  let antwort = '{"chrome":"9.9.9","android":"9.9.9"}';
+  const upd = await seite(`chrome-extension://${id}/popup.html`, { w: 400, h: 600, fenster: true, versionJson: () => antwort });
+  await upd.js(`await chrome.storage.local.remove('updatePruefung');`);
+  await upd.s('Page.reload');
+  await warte(600);
+  r = await upd.js(`const p = await bis(() => document.querySelector('#update'), 10000); return p.textContent;`);
+  pruefe('Chrome: beim Öffnen „Version 9.9.9 ist verfügbar“', /Version 9\.9\.9 ist verfügbar/.test(r), r);
+  pruefe('Chrome: Abfrage ohne Cookies', upd.abfragen.n >= 1 && !upd.abfragen.cookie, JSON.stringify(upd.abfragen));
+  const vorher = (await senden('Target.getTargets')).targetInfos.map((t) => t.targetId);
+  await upd.js(`[...document.querySelectorAll('#update button')].find((b) => b.textContent === 'Herunterladen').click(); await warte(800);`);
+  const neuTab = (await senden('Target.getTargets')).targetInfos.find((t) => !vorher.includes(t.targetId) && t.type === 'page');
+  pruefe('Chrome: „Herunterladen“ öffnet die Download-Seite mit Version', neuTab?.url === 'https://auth.verlegerei.de/share/?chrome=1.2.1#chrome', neuTab?.url);
+  if (neuTab) await senden('Target.closeTarget', { targetId: neuTab.targetId });
+  const n1 = upd.abfragen.n;
+  await upd.js(`document.querySelector('#update button[aria-label="Hinweis ausblenden"]').click(); await warte(200);`);
+  await upd.s('Page.reload');
+  await warte(1200);
+  r = await upd.js(`await bis(() => document.querySelector('#inhalt')?.childElementCount); await warte(500); return { leiste: !!document.querySelector('#update') };`);
+  pruefe('Chrome: ausgeblendet bleibt aus, keine neue Abfrage am selben Tag', !r.leiste && upd.abfragen.n === n1, JSON.stringify({ ...r, n: upd.abfragen.n, n1 }));
+  antwort = '{"chrome":"1.2.1","android":"1.2.1"}';
+  r = await upd.js(`document.querySelector('#reiter button[data-reiter=einstellungen]').click();
+    const k = await bis(() => [...document.querySelectorAll('.karte')].find((x) => x.querySelector('h3')?.textContent === 'Updates'));
+    const text = k.querySelector('p').textContent; k.querySelector('button').click();
+    await bis(() => /aktuell/.test(meldung())); return { text, m: meldung(), leiste: !!document.querySelector('#update') };`);
+  pruefe('Chrome: Karte „Updates“ mit installierter Version, „Jetzt prüfen“ → aktuell', /Installiert: Version 1\.2\.1/.test(r.text) && /Version 1\.2\.1 ist aktuell/.test(r.m) && !r.leiste, JSON.stringify(r));
+  antwort = '<html>kaputt';
+  r = await upd.js(`const k = [...document.querySelectorAll('.karte')].find((x) => x.querySelector('h3')?.textContent === 'Updates');
+    k.querySelector('button').click(); await bis(() => /fehler/.test(meldung())); return meldung();`);
+  pruefe('Chrome: kaputte Antwort → Fehlermeldung statt Absturz', /Keine Verbindung/.test(r), r);
+  await upd.zu();
 
   // ── 2. Web-App ──
   console.log('Web-App (iPhone/iPad)');
@@ -270,11 +328,30 @@ try {
   pruefe('Foto: Sammel-Export → eigener Hinweis', !r.uri && /Sammel-Export/.test(r.hinweis), JSON.stringify(r));
   r = await foto('gueltig');
   pruefe('Foto: gültiger QR übernommen, Scanner zu', r.uri === URI_FOTO && !r.offen, JSON.stringify(r));
+  if (!process.argv.includes('--live')) {
+    // Seite neu laden (jetzt vom Service Worker gesteuert), dann eine neue sw.js ausliefern und „Jetzt prüfen“
+    await pwa.js(`await navigator.serviceWorker.ready; await bis(() => navigator.serviceWorker.controller, 10000);`);
+    await pwa.s('Page.reload');
+    await warte(800);
+    await pwa.js(`const p = await bis(() => document.querySelector('.schloss input[type=password]')); setze(p, ${JSON.stringify(KENNWORT)});
+      document.querySelector('.schloss button[type=submit]').click(); await bis(() => !document.querySelector('#reiter').hidden, 60000);`);
+    swZusatz = 'v2';
+    r = await pwa.js(`document.querySelector('#reiter button[data-reiter=einstellungen]').click();
+      const k = await bis(() => [...document.querySelectorAll('.karte')].find((x) => x.querySelector('h3')?.textContent === 'Updates'));
+      const text = k.querySelector('p').textContent; k.querySelector('button').click();
+      const m = await bis(() => meldung()); const l = await bis(() => document.querySelector('#update'), 20000);
+      return { text, m, leiste: l.textContent };`);
+    pruefe('Web-App: „Jetzt prüfen“ lädt die neue Version, Hinweis „Neu laden“', /Version 1\.2\.1/.test(r.text) && /Neue Version wird geladen/.test(r.m) && /neue Version ist geladen/.test(r.leiste), JSON.stringify(r));
+    r = await pwa.js(`const k = [...document.querySelectorAll('.karte')].find((x) => x.querySelector('h3')?.textContent === 'Updates');
+      k.querySelector('button').click(); return await bis(() => /aktuell/.test(meldung()) && meldung(), 15000);`);
+    pruefe('Web-App: danach „Jetzt prüfen“ → aktuell', /ist aktuell/.test(r), r);
+  }
   await pwa.zu();
 
   // ── 3. Android-Oberfläche ──
   console.log('Android-Oberfläche');
-  const and = await seite(`http://localhost:${PORT}/Android-APP/build/assets/www/index.html`, { w: 390, h: 844, mobil: true, vorher: KAMERA_SPION });
+  const NATIV = `window.DEVinDEVAndroid = { version: () => '1.2.1', updateSeite: () => { window.__updateSeite = (window.__updateSeite || 0) + 1; }, kopieren: () => {}, speichern: () => {} };`;
+  const and = await seite(`http://localhost:${PORT}/Android-APP/build/assets/www/index.html`, { w: 390, h: 844, mobil: true, vorher: KAMERA_SPION + NATIV });
   await and.js(ANMELDEN);
   r = await and.js(`knopf('QR-Code scannen').click(); await bis(() => document.querySelector('dialog.scanner[open]'));
     const foto = [...document.querySelectorAll('dialog.scanner button')].some((b) => b.textContent.includes('Foto'));
@@ -282,7 +359,24 @@ try {
     return { uri: uri().value, foto, aus: window.__stroeme.every((s) => s.getTracks().every((t) => t.readyState === 'ended')) };`);
   pruefe('Android: Kamera liest QR-Code, Kamera danach aus', r.uri === URI_KAMERA && r.aus, JSON.stringify(r));
   pruefe('Android: kein Knopf „Foto oder Screenshot“', !r.foto);
+  r = await and.js(`document.querySelector('#reiter button[data-reiter=einstellungen]').click();
+    const k = await bis(() => [...document.querySelectorAll('.karte')].find((x) => x.querySelector('h3')?.textContent === 'Updates'));
+    const b = k.querySelector('button'); const text = k.querySelector('p').textContent; b.click(); await warte(200);
+    return { text, knopf: b.textContent, auf: window.__updateSeite || 0 };`);
+  pruefe('Android: Karte „Updates“, Knopf öffnet die Download-Seite (nativ)', /Installiert: Version 1\.2\.1/.test(r.text) && r.knopf === 'Download-Seite öffnen' && r.auf === 1, JSON.stringify(r));
   await and.zu();
+
+  // ── Share-Seite: Rückmeldung zur Version ──
+  console.log('Share-Seite');
+  for (const [abfrage, muster, klasse] of [['?android=1.1.1#android', /hat Version 1\.1\.1\. Neu ist Version 1\.2\.1/, true], ['?android=1.2.1#android', /ist aktuell \(Version 1\.2\.1\)/, false],
+    ['?chrome=1.1.1#chrome', /Chrome-Erweiterung hat Version 1\.1\.1/, true], ['?android=<b>x</b>', null, false]]) {
+    const { targetId: st } = await senden('Target.createTarget', { url: `http://127.0.0.1:${PORT}/Share-Webseite/fertig/index.html${abfrage}` });
+    const { sessionId: ss } = await senden('Target.attachToTarget', { targetId: st, flatten: true });
+    await warte(1200);
+    const e = (await senden('Runtime.evaluate', { expression: `(() => { const p = document.querySelector('[data-update-stand]'); return { text: p.textContent, sichtbar: !p.hidden, neu: p.classList.contains('neu'), b: document.querySelectorAll('[data-update-stand] *').length }; })()`, returnByValue: true }, ss)).result.value;
+    pruefe(`Share-Seite ${abfrage}`, muster ? e.sichtbar && muster.test(e.text) && e.neu === klasse && e.b === 0 : !e.sichtbar, JSON.stringify(e));
+    await senden('Target.closeTarget', { targetId: st });
+  }
 
   // ── 4. Bestehender Prüfstand (chrome.*-Attrappe): bleibt alles andere heil? ──
   console.log('Prüfstand (Attrappe)');

@@ -254,3 +254,7 @@ figcaption { color: var(--leise); font-size: .88rem; margin-top: 12px; text-alig
 .gross::backdrop { background: #000c; backdrop-filter: blur(4px); }
 .gross img { max-height: 86vh; max-width: 100%; width: auto; margin: 0 auto; border-radius: 14px; box-shadow: 0 20px 60px #000; }
 .gross .knopf { display: flex; margin: 12px auto 0; color: #fff; border-color: #ffffff55; }
+
+/* Rueckmeldung, wenn die App die Seite oeffnet (?android=... / ?chrome=...) */
+.update-stand { display: inline-block; margin: 18px auto 0; padding: 10px 16px; border-radius: 10px; background: var(--flaeche2); border-left: 3px solid var(--ok); font-weight: 600; color: var(--text) !important; }
+.update-stand.neu { border-left-color: var(--rot); background: var(--rot-zart); }

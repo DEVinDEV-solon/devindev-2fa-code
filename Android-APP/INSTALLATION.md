@@ -1,18 +1,18 @@
 # DEVinDEV Authenticator auf dem Android-Handy
 
-Stand 26.11.2026 · Version 1.2.0 · Android 8.0 oder neuer
+Stand 26.11.2026 · Version 1.2.1 · Android 8.0 oder neuer
 
 > **Schon 1.1.0 installiert?** 1.1.0 war mit dem Android-Debug-Schlüssel signiert, ab 1.1.1 gilt ein eigener Release-Schlüssel. Android nimmt 1.1.1 und neuer deshalb nicht als Update an („App nicht installiert“, Paket in Konflikt).
 > 1. In der alten App: Einstellungen → **Sicherung herunterladen**.
 > 2. Die alte App deinstallieren.
 > 3. Die neue Version installieren und die Sicherung einspielen.
 >
-> Von 1.1.1 auf 1.2.0 ist ein normales Update: einfach drüber installieren, die Codes bleiben.
+> Ab 1.1.1 ist jedes weitere Update ein normales Update: einfach drüber installieren, die Codes bleiben.
 
 Die App ist dieselbe Oberfläche wie die Chrome-Erweiterung: Passwort, Codes, Sortieren, Umbenennen, Löschen, Hell/Dunkel/System, verschlüsselte Sicherung.
 
 ## Installieren (Sideload)
-1. **APK aufs Handy bringen.** Am einfachsten direkt auf dem Handy laden: verlegerei.de → Mein Konto → Konto & Kennwort → Zeile **„Zweiter Faktor“** → Knopf **Android** (Adresse `https://verlegerei.de/assets/app/devindev-authenticator.apk`). Oder `DEVinDEV-Authenticator-1.2.0.apk` aus diesem Ordner übertragen, z. B.:
+1. **APK aufs Handy bringen.** Am einfachsten direkt auf dem Handy laden: verlegerei.de → Mein Konto → Konto & Kennwort → Zeile **„Zweiter Faktor“** → Knopf **Android** (Adresse `https://verlegerei.de/assets/app/devindev-authenticator.apk`). Oder `DEVinDEV-Authenticator-1.2.1.apk` aus diesem Ordner übertragen, z. B.:
    - per USB-Kabel in den Ordner „Download“ kopieren, oder
    - in eine eigene Cloud bzw. an sich selbst schicken.
 2. **Datei öffnen.** Auf dem Handy die APK im Dateimanager („Dateien“) oder in den Downloads antippen.
@@ -30,6 +30,9 @@ Die App und die Chrome-Erweiterung haben **getrennte** Tresore. Übernehmen geht
 3. In der App: Einstellungen → **Sicherung einspielen**, Datei wählen, das Passwort der Sicherung eingeben.
 
 Alternativ einzelne Codes neu eintragen (+): **QR-Code scannen** mit der Kamera, oder `otpauth://`-Adresse bzw. Schlüssel eingeben.
+
+## Updates
+Die App hat kein Internet und prüft deshalb nicht selbst. Einstellungen → **Updates** → **Download-Seite öffnen** zeigt im Browser, ob es eine neuere Version gibt. Die neue APK einfach über die alte installieren, die Codes bleiben.
 
 ## Sicherheit
 - **Kein Internet:** Die App hat keine Netzwerkrechte und lädt nur ihre eingebauten Seiten.
@@ -61,6 +64,6 @@ Einmalig vorher:
 - `werkzeuge-einrichten.ps1` ausführen. Es lädt JDK 21 und das Android SDK nach `D:\zarbot\werkzeuge\android-build` (~1 GB).
 - Den Schlüssel gibt es schon. `RELEASE-SCHLUESSEL-ANLEGEN.bat` nur auf einem neuen PC ohne Sicherung benutzen; es überschreibt nichts.
 
-Beim Bauen wird die Weboberfläche aus dem Erweiterungsordner übernommen; Änderungen an der Erweiterung landen so auch in der App. Für ein Update Version erhöhen, z. B. `APK-BAUEN.bat -VersionCode 4 -VersionName 1.2.1`.
+Beim Bauen wird die Weboberfläche aus dem Erweiterungsordner übernommen; Änderungen an der Erweiterung landen so auch in der App. Für ein Update Version erhöhen, z. B. `APK-BAUEN.bat -VersionCode 5 -VersionName 1.2.2`.
 
 Nur zum Ausprobieren gibt es `bauen.ps1 -DebugSchluessel`. Das erzeugt eine `…-PROBE.apk` mit Debug-Schlüssel: **nicht verteilen**.

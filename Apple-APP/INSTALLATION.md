@@ -1,6 +1,6 @@
 # DEVinDEV Authenticator auf dem iPhone/iPad (Web-App)
 
-Stand 26.11.2026 · Version 1.2.0 · iOS/iPadOS 16.4 oder neuer empfohlen
+Stand 26.11.2026 · Version 1.2.1 · iOS/iPadOS 16.4 oder neuer empfohlen
 
 Für das iPhone gibt es den Authenticator als **Web-App (PWA)**: Sie läuft nach dem Hinzufügen zum Home-Bildschirm wie eine App, auch ohne Netz. Eine echte App-Store-App bräuchte einen Mac mit Xcode und ein Apple-Entwicklerkonto.
 
@@ -32,6 +32,9 @@ Oder: verlegerei.de → Mein Konto → Konto & Kennwort → Zeile **„Zweiter F
 - Einstellungen → **Sicherung herunterladen** öffnet das Teilen-Menü. Dort **„In Dateien sichern“** wählen.
 - Die Datei ist verschlüsselt und nur mit dem Passwort nutzbar.
 - **Regelmäßig sichern:** Wird die App vom Home-Bildschirm gelöscht, sind ihre Daten weg.
+
+## Updates
+Die Web-App aktualisiert sich selbst, sobald das iPhone online ist. Danach erscheint oben **„Eine neue Version ist geladen“** mit dem Knopf **Neu laden** (danach erneut entsperren). Einstellungen → **Updates** → **Jetzt prüfen** sucht sofort.
 
 ## Sicherheit
 - **Verschlüsselung:** Alles liegt mit AES-256-GCM verschlüsselt auf dem Gerät; der Schlüssel wird mit PBKDF2 (600.000 Runden) aus dem Passwort abgeleitet. Nichts geht an einen Server.

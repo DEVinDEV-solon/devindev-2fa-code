@@ -84,6 +84,9 @@ globalThis.__plattform = {
   name: 'android',
   // Sicherung über den Android-Dateidialog speichern (kein Download-Ordner, keine Speicherrechte nötig)
   speichern: nativ ? (dateiname, text) => nativ.speichern(dateiname, text) : null,
+  // Kein Internet in der App: öffnet die Download-Seite im Browser (feste Adresse in MainActivity)
+  updateSeite: nativ ? () => nativ.updateSeite() : null,
+  version: nativ ? () => nativ.version() : null,
 };
 if (nativ) {
   const schreiben = async (text) => { nativ.kopieren(String(text)); };

@@ -67,6 +67,7 @@ if ($html -notmatch [regex]::Escape("Chrome-$version.zip") -or $html -notmatch [
   throw "index.html nennt nicht Version $version (Chrome) bzw. $apkVersion (Android): Versionsnummern in index.html, share.js und anleitungen\ anpassen"
 }
 $html = $html.Replace('__ZIP_SHA__', $sha.zip).Replace('__APK_SHA__', $sha.apk).Replace('__ZIP_GROESSE__', $kb.zip).Replace('__APK_GROESSE__', $kb.apk).Replace('__STAND__', $stand)
+$html = $html.Replace('__VERSION_CHROME__', $version).Replace('__VERSION_ANDROID__', $apkVersion)
 if ($html -match '__[A-Z_]+__') { throw "Platzhalter nicht ersetzt: $($Matches[0])" }
 [IO.File]::WriteAllText("$fertig\index.html", $html, $utf8)
 foreach ($m in [regex]::Matches($html, '(?:src|srcset|href)="((?:bilder|download)/[^"]+)"')) {
@@ -82,5 +83,9 @@ if ($Verlegerei) {
   if (-not (Test-Path "$sub\index.html")) { throw "Web-App fehlt in $sub : zuerst Apple-APP\bauen.ps1 -Verlegerei" }
   if (Test-Path "$sub\share") { Remove-Item "$sub\share" -Recurse -Force }
   Copy-Item $fertig "$sub\share" -Recurse
+  # Versionsnummern fuer die Update-Pruefung der Chrome-Erweiterung (einmal am Tag, ohne Cookies).
+  # Liegt auf verlegerei.de, weil die Erweiterung nur dort Zugriff hat. Hochladen: AUTHENTICATOR-APPS-HOCHLADEN.bat
+  $vj = '{' + ('"chrome":"{0}","android":"{1}","stand":"{2}"' -f $version, $apkVersion, $stand) + '}'
+  [IO.File]::WriteAllText((Join-Path (Split-Path $sub -Parent) 'web\assets\app\authenticator-version.json'), $vj + "`n", $utf8)
   Write-Host "In die Verlegerei kopiert: auth-web\share\"
 }

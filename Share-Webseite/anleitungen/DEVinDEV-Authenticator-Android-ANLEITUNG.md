@@ -1,6 +1,6 @@
 # DEVinDEV Authenticator für Android
 
-Version 1.2.0 · Android 8.0 oder neuer · Datei `DEVinDEV-Authenticator-Android-1.2.0.apk`
+Version 1.2.1 · Android 8.0 oder neuer · Datei `DEVinDEV-Authenticator-Android-1.2.1.apk`
 
 Die App erzeugt 2FA-Codes (TOTP) wie Google Authenticator. Sie hat **keine Internet-Berechtigung**; alles bleibt verschlüsselt auf dem Handy. Einziges Recht ist die **Kamera** für den QR-Scanner, abgefragt erst beim ersten Scan.
 
@@ -19,6 +19,9 @@ Die App erzeugt 2FA-Codes (TOTP) wie Google Authenticator. Sie hat **keine Inter
 - Ohne Kamera: den Schlüssel oder die `otpauth://`-Adresse des Dienstes eingeben.
 - Codes von einem anderen Gerät mit DEVinDEV Authenticator übernehmen: dort Einstellungen → **Sicherung herunterladen**, die `.json`-Datei aufs Handy bringen, hier Einstellungen → **Sicherung einspielen** und das Passwort der Sicherung eingeben.
 
+## Updates
+Die App hat kein Internet und prüft deshalb nicht selbst: Einstellungen → **Updates** → **Download-Seite öffnen** zeigt im Browser, ob es eine neuere Version gibt. Die neue APK über die alte installieren, die Codes bleiben (ab Version 1.1.1; von 1.1.0 einmalig über die Sicherung umziehen, siehe oben).
+
 ## Sicherheit
 - Codes liegen mit AES-256-GCM verschlüsselt im privaten Speicher der App. Der Schlüssel wird mit PBKDF2 (600.000 Runden) aus Ihrem Passwort abgeleitet.
 - Kein Google-Backup, keine Bildschirmfotos, keine Vorschau im App-Wechsler.
@@ -29,4 +32,4 @@ Die App erzeugt 2FA-Codes (TOTP) wie Google Authenticator. Sie hat **keine Inter
 Die APK ist mit dem Release-Schlüssel von DEVinDEV signiert. SHA-256 des Zertifikats:
 `40:39:87:41:B9:AD:6F:CB:3A:27:36:06:80:6A:BE:CC:E7:4A:AB:BE:85:F0:54:68:4D:95:5F:75:3C:48:99:8C`
 
-Prüfen mit den Android-Build-Tools: `apksigner verify --print-certs DEVinDEV-Authenticator-Android-1.2.0.apk`
+Prüfen mit den Android-Build-Tools: `apksigner verify --print-certs DEVinDEV-Authenticator-Android-1.2.1.apk`

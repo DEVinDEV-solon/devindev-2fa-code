@@ -305,7 +305,7 @@ let ordnen = false;
 
 async function codesAnsicht(ziel) {
   const suche = el('input', { type: 'search', placeholder: 'Suchen …', 'aria-label': 'Codes durchsuchen' });
-  const neuK = el('button', { class: 'icon', type: 'button', title: 'Code hinzufügen', 'aria-label': 'Code hinzufügen' }, ic('plus'));
+  const neuK = el('button', { class: 'icon plus', type: 'button', title: 'Code hinzufügen', 'aria-label': 'Code hinzufügen' }, ic('plus'));
   const ordnenK = el('button', { class: 'zweit', type: 'button', title: 'Sortieren, umbenennen, löschen' });
   const azK = el('button', { class: 'zweit rechts', type: 'button', text: 'A–Z sortieren' });
   const ordnenLeiste = el('div', { class: 'leiste' }, el('span', { class: 'leise', text: 'Am Griff ⠿ ziehen oder mit ↑ ↓ sortieren.' }), azK);
@@ -749,6 +749,8 @@ async function einstellungenAnsicht(ziel) {
   const jetzt = el('button', { class: 'zweit', type: 'button', onclick: sperrenJetzt }, ic('schloss', 16), document.createTextNode(' Jetzt sperren'));
   ziel.append(el('div', { class: 'karte' }, el('h3', { text: 'Automatisch sperren' }), el('p', { class: 'leise', text: APP ? 'Ohne Bedienung wird der Tresor gesperrt, ebenso nach über 1 Minute im Hintergrund und beim Beenden der App.' : 'Ohne Bedienung wird der Tresor gesperrt. Beim Schließen von Chrome ist er immer gesperrt.' }), wahl, el('div', { class: 'leiste' }, jetzt)));
 
+  ziel.append(updateKarte());
+
   if (!VOLL) {
     ziel.append(el('div', { class: 'karte' }, el('h3', { text: 'Passwort & Sicherung' }),
       el('p', { class: 'leise', text: 'Passwort ändern, verschlüsselte Sicherung exportieren oder einspielen.' }),
@@ -808,6 +810,94 @@ async function sperrenJetzt() {
   await start();
 }
 
+// ── Updates ──
+// Chrome: höchstens einmal am Tag die Versionsnummer bei verlegerei.de abfragen (ohne Cookies, nur die Nummer wird gelesen).
+// Web-App: der Service Worker aktualisiert selbst, bruecke.js meldet den Wechsel. Android: kein Internet, Knopf öffnet die Download-Seite.
+const UPDATE_SEITE = 'https://auth.verlegerei.de/share/';
+const UPDATE_QUELLE = 'https://verlegerei.de/assets/app/authenticator-version.json';
+const VERSION_MUSTER = /^\d{1,3}\.\d{1,3}\.\d{1,3}$/;
+const UPDATE_ABSTAND_MS = 24 * 60 * 60 * 1000;
+
+function appVersion() {
+  const v = globalThis.chrome?.runtime?.getManifest?.()?.version || globalThis.__plattform?.version?.()
+    || document.querySelector('footer span')?.textContent.match(/v(\d+\.\d+\.\d+)/)?.[1] || '';
+  return VERSION_MUSTER.test(v) ? v : '';
+}
+const versionNeuer = (a, b) => {
+  const x = a.split('.').map(Number), y = (b || '0.0.0').split('.').map(Number);
+  for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i];
+  return false;
+};
+
+function updateLeiste(text, knopfText, aktion, ausblenden) {
+  $('#update')?.remove();
+  const leiste = el('div', { id: 'update', class: 'update', role: 'status' },
+    el('span', { text }),
+    el('button', { class: 'klein', type: 'button', text: knopfText, onclick: aktion }),
+    el('button', { class: 'icon nackt', type: 'button', title: 'Ausblenden', 'aria-label': 'Hinweis ausblenden', onclick: () => { leiste.remove(); ausblenden?.(); } }, ic('kreuz', 16)));
+  $('#meldung').before(leiste);
+}
+// von bruecke.js der Web-App aufgerufen, sobald der neue Service Worker übernommen hat
+globalThis.__updateGeladen = () => updateLeiste('Eine neue Version ist geladen.', 'Neu laden', () => location.reload());
+
+const chromeUpdateSeite = () => chrome.tabs.create({ url: `${UPDATE_SEITE}?chrome=${appVersion()}#chrome` });
+async function chromeUpdatePruefen(sofort = false) {
+  const { updatePruefung: u = {} } = await chrome.storage.local.get('updatePruefung');
+  let neu = VERSION_MUSTER.test(u.neu || '') ? u.neu : null;
+  if (sofort || !(Date.now() - (u.geprueft || 0) < UPDATE_ABSTAND_MS)) {
+    try {
+      const r = await fetch(UPDATE_QUELLE, { cache: 'no-store', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer' });
+      if (!r.ok) throw new Error(String(r.status));
+      const j = await r.json();
+      neu = VERSION_MUSTER.test(j?.chrome) ? j.chrome : null;
+      await chrome.storage.local.set({ updatePruefung: { ...u, geprueft: Date.now(), neu } });
+    } catch {
+      if (sofort) throw new Error('Keine Verbindung zu verlegerei.de, bitte später erneut versuchen.');
+      return null;
+    }
+  }
+  return neu && versionNeuer(neu, appVersion()) ? neu : null;
+}
+async function chromeUpdateHinweis(sofort = false) {
+  const neu = await chromeUpdatePruefen(sofort);
+  if (!neu) return null;
+  const { updatePruefung: u = {} } = await chrome.storage.local.get('updatePruefung');
+  if (sofort || u.ausgeblendet !== neu) {
+    updateLeiste(`Version ${neu} ist verfügbar.`, 'Herunterladen', chromeUpdateSeite,
+      () => chrome.storage.local.set({ updatePruefung: { ...u, ausgeblendet: neu } }));
+  }
+  return neu;
+}
+
+function updateKarte() {
+  const v = appVersion();
+  const knopf = el('button', { class: 'zweit', type: 'button' });
+  let text;
+  if (ANDROID) {
+    text = 'Die App hat keinen Internetzugang und prüft deshalb nicht selbst. Die Download-Seite zeigt im Browser, ob es eine neuere Version gibt. Zum Aktualisieren die neue APK einfach darüber installieren, die Codes bleiben.';
+    knopf.textContent = 'Download-Seite öffnen';
+    knopf.addEventListener('click', () => (globalThis.__plattform?.updateSeite ? globalThis.__plattform.updateSeite() : meldung('Nicht verfügbar.', 'fehler')));
+  } else if (PLATTFORM === 'pwa') {
+    text = 'Die Web-App aktualisiert sich selbst, sobald das Gerät online ist. Danach erscheint oben ein Hinweis zum Neuladen.';
+    knopf.textContent = 'Jetzt prüfen';
+    knopf.addEventListener('click', () => tun(knopf, async () => {
+      const r = await globalThis.__plattform?.updatePruefen?.();
+      if (r === 'neu') meldung('Neue Version wird geladen …');
+      else if (r === 'aktuell') meldung(`Version ${v} ist aktuell.`);
+      else throw new Error('Keine Verbindung, bitte später erneut versuchen.');
+    }));
+  } else {
+    text = 'Einmal am Tag fragt die Erweiterung bei verlegerei.de die aktuelle Versionsnummer ab, ohne Cookies und ohne Daten von Ihnen. Neue Versionen gibt es auf der Download-Seite.';
+    knopf.textContent = 'Jetzt prüfen';
+    knopf.addEventListener('click', () => tun(knopf, async () => {
+      const neu = await chromeUpdateHinweis(true);
+      meldung(neu ? `Version ${neu} ist verfügbar.` : `Version ${v} ist aktuell.`);
+    }));
+  }
+  return el('div', { class: 'karte' }, el('h3', { text: 'Updates' }),
+    el('p', { class: 'leise', text: `Installiert: Version ${v || 'unbekannt'}. ${text}` }), el('div', { class: 'leiste' }, knopf));
+}
+
 // ── Rahmen ──
 $('#voll')?.append(ic('aufklappen'));
 $('#sperren').append(ic('schloss'));
@@ -834,6 +924,7 @@ if (hoch) {
 chrome.storage.local.get('thema').then(({ thema }) => themaSetzen(thema || 'system', false));
 // Wiederherstellen geht auch ohne Tresor (neues Gerät): auf der vollen Seite unter #einstellungen anbieten
 start().then(async () => {
+  if (PLATTFORM === 'chrome' && chrome.runtime.getManifest) chromeUpdateHinweis().catch(() => {});
   const z = await chrome.runtime.sendMessage({ art: 'zustand' }).then((r) => r.d);
   if (VOLL && !z.offen && location.hash === '#einstellungen') $('#inhalt').append(wiederherstellenKarte());
 });
