@@ -406,6 +406,29 @@ try {
     await bis(() => !document.querySelector('#reiter').hidden || document.querySelector('.schloss .fehlertext')?.textContent, 60000);
     return { offen: !document.querySelector('#reiter').hidden, f: document.querySelector('.schloss .fehlertext')?.textContent || '' };`);
   pruefe('Android: danach mit dem alten 10-Zeichen-Passwort entsperrbar', r.offen, JSON.stringify(r));
+  // Zweiter Weg: erst ein neues langes Passwort festlegen, dann unter Einstellungen die alte Sicherung (10 Zeichen) einspielen
+  await and.js(`localStorage.clear(); sessionStorage.clear();`);
+  await and.s('Page.reload');
+  await warte(800);
+  await and.js(`${ANMELDEN} document.querySelector('#reiter button[data-reiter=einstellungen]').click();
+    await bis(() => document.querySelector('input[aria-label="Sicherungsdatei"]'));`);
+  {
+    const { root } = await and.s('DOM.getDocument', { depth: -1, pierce: true });
+    const { nodeId } = await and.s('DOM.querySelector', { nodeId: root.nodeId, selector: 'input[aria-label="Sicherungsdatei"]' });
+    await and.s('DOM.setFileInputFiles', { nodeId, files: [path.join(tmp, 'alt-sicherung.json')] });
+  }
+  r = await and.js(`setze(document.querySelector('input[aria-label="Passwort der Sicherung"]'), ${JSON.stringify(ALT_PW)});
+    knopf('Einspielen').click();
+    const d = await bis(() => document.querySelector('dialog[open]'), 5000);
+    [...d.querySelectorAll('button')].find((b) => b.textContent === 'Einspielen').click();
+    await bis(() => [...document.querySelectorAll('ul.codes .wer strong')].some((e) => e.textContent.includes('Alt-Dienst')) || /fehler/.test(meldung()), 60000);
+    return { codes: [...document.querySelectorAll('ul.codes .wer strong')].map((e) => e.textContent), m: meldung() };`);
+  pruefe('Android: nach neuem langem Passwort alte Sicherung (10 Zeichen) unter Einstellungen eingespielt', r.codes.some((c) => c.includes('Alt-Dienst')), JSON.stringify(r));
+  r = await and.js(`document.querySelector('#sperren').click(); const p = await bis(() => document.querySelector('.schloss input[type=password]'));
+    setze(p, ${JSON.stringify(ALT_PW)}); document.querySelector('.schloss button[type=submit]').click();
+    await bis(() => !document.querySelector('#reiter').hidden || document.querySelector('.schloss .fehlertext')?.textContent, 60000);
+    return { offen: !document.querySelector('#reiter').hidden };`);
+  pruefe('Android: danach gilt das kurze Passwort der Sicherung', r.offen, JSON.stringify(r));
   await and.zu();
 
   // ── Share-Seite: Rückmeldung zur Version ──
