@@ -37,6 +37,9 @@ const PFADE = {
   plus: ['M12 5v14M5 12h14'],
   haken: ['M20 6L9 17l-5-5'],
   kreuz: ['M18 6L6 18M6 6l12 12'],
+  qr: ['M4 4h6v6H4z', 'M14 4h6v6h-6z', 'M4 14h6v6H4z', 'M14 14h2v2h-2z', 'M18 18h2v2h-2z', 'M14 18h2M18 14h2', 'M7 7h.01M17 7h.01M7 17h.01'],
+  kamera: ['M22 18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h3l2-3h6l2 3h3a2 2 0 0 1 2 2z', 'M12 10a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7z'],
+  bild: ['M4 4h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z', 'M3 16l5-5 4 4 3-3 6 6', 'M15.5 8.5h.01'],
 };
 function ic(name, groesse) {
   const ns = 'http://www.w3.org/2000/svg';
@@ -111,7 +114,7 @@ function hilfeDialog() {
     el('ul', {},
       el('li', { text: 'Code anklicken = kopieren. Dann auf der Webseite einfügen (Strg+V). Kurz vor dem Wechsel steht der nächste Code schon darunter.' }),
       el('li', { text: '„Bearbeiten“: Einträge ziehen oder mit ↑ ↓ sortieren, A–Z sortieren, umbenennen, löschen.' }),
-      el('li', { text: 'Neuer Code: otpauth://-Adresse oder Schlüssel einfügen – die Seite zeigt ihn meist neben dem QR-Code an.' }),
+      el('li', { text: APP ? 'Neuer Code: + und „QR-Code scannen“, oder otpauth://-Adresse bzw. Schlüssel einfügen.' : 'Neuer Code: auf der Seite mit dem QR-Code das Symbol der Erweiterung klicken, dann + und „QR-Code auf dieser Seite lesen“. Oder otpauth://-Adresse bzw. Schlüssel einfügen.' }),
       ANDROID ? el('li', { text: 'Kopierte Codes verschwinden nach 60 s aus der Zwischenablage. Bildschirmfotos der App sind gesperrt.' })
         : APP ? el('li', { text: 'Web-App: Die Daten liegen nur in dieser App auf diesem Gerät. Wird sie vom Home-Bildschirm gelöscht, sind sie weg – deshalb regelmäßig eine Sicherung speichern.' }) : el('li', { text: 'Tastenkürzel zum Öffnen: Alt+Umschalt+A.' }),
       el('li', { text: APP ? 'Sperre: automatisch nach der eingestellten Zeit, nach über 1 Minute im Hintergrund und beim Beenden der App.' : 'Sperre: automatisch nach der eingestellten Zeit und immer beim Schließen von Chrome.' })),
@@ -181,6 +184,7 @@ let startNr = 0;
 
 // ── Start: festlegen / entsperren / Tresor ──
 async function start() {
+  document.querySelector('dialog.scanner')?.close(); // gesperrt oder neu gezeichnet: Kamera sofort aus
   const nr = ++startNr;
   clearInterval(uhr);
   uhr = null;
@@ -476,12 +480,156 @@ async function codesAnsicht(ziel) {
   uhr = setInterval(() => { if (!ordnen) zeichnen(); }, 1000);
 }
 
+// ── QR-Code lesen: alles lokal, Bild und Kamerabild verlassen das Gerät nie und werden nicht gespeichert ──
+// Chrome-Popup: sichtbaren Tab abfotografieren (Berechtigung activeTab, gilt nur nach dem Klick auf das Symbol).
+// Android und Web-App: Kamera live; Web-App zusätzlich Foto oder Screenshot wählen.
+let jsqrVersprechen = null;
+const qrDecoder = () => (jsqrVersprechen ||= import('./lib/jsqr.js').then((m) => m.default));
+
+function qrInBild(jsQR, quelle, breite, hoehe, maxSeite, versuche = 'attemptBoth') {
+  const f = Math.min(1, maxSeite / Math.max(breite, hoehe));
+  const w = Math.max(1, Math.round(breite * f));
+  const h = Math.max(1, Math.round(hoehe * f));
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  g.drawImage(quelle, 0, 0, w, h);
+  return jsQR(g.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: versuche })?.data ?? null;
+}
+
+async function qrInDatei(blob) {
+  const [jsQR, bild] = await Promise.all([qrDecoder(), createImageBitmap(blob)]);
+  try { return qrInBild(jsQR, bild, bild.width, bild.height, 2400) ?? qrInBild(jsQR, bild, bild.width, bild.height, 1000); }
+  finally { bild.close?.(); }
+}
+
+/** Ergebnis prüfen: nur otpauth://totp/ wird übernommen; der Inhalt fremder QR-Codes wird nie angezeigt. */
+function qrAuswerten(text) {
+  const t = String(text || '').trim();
+  if (/^otpauth:\/\/totp\//i.test(t)) {
+    let aussteller = '', konto = '';
+    try {
+      const u = new URL(t);
+      const label = decodeURIComponent(u.pathname.replace(/^\/+/, ''));
+      const i = label.indexOf(':');
+      aussteller = (u.searchParams.get('issuer') || (i > 0 ? label.slice(0, i) : '')).trim();
+      konto = (i > 0 ? label.slice(i + 1) : label).trim();
+    } catch { /* Prüfung übernimmt beim Speichern der Hintergrund */ }
+    return { uri: t, aussteller, konto };
+  }
+  if (/^otpauth:\/\/hotp\//i.test(t)) return { fehler: 'Zählerbasierte Codes (HOTP) werden nicht unterstützt, nur zeitbasierte (TOTP).' };
+  if (/^otpauth-migration:/i.test(t)) return { fehler: 'Das ist ein Sammel-Export aus Google Authenticator. Bitte den QR-Code direkt beim Dienst scannen.' };
+  return { fehler: 'Dieser QR-Code enthält keine 2FA-Adresse (otpauth://).' };
+}
+
+async function qrVonSeite() {
+  let url;
+  try { url = await chrome.tabs.captureVisibleTab({ format: 'png' }); }
+  catch { throw new Error('Diese Seite lässt sich nicht lesen (z. B. Chrome-eigene Seiten oder der Web Store).'); }
+  const bin = atob(url.slice(url.indexOf(',') + 1));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const text = await qrInDatei(new Blob([bytes], { type: 'image/png' }));
+  if (!text) throw new Error('Kein QR-Code im sichtbaren Teil der Seite gefunden. QR-Code ganz ins Bild scrollen und erneut versuchen.');
+  return text;
+}
+
+function kameraScanner(treffer) {
+  const video = el('video', { 'aria-hidden': 'true' });
+  video.muted = true;
+  video.playsInline = true;
+  video.setAttribute('playsinline', '');
+  const hinweis = el('p', { class: 'leise', role: 'status', text: 'QR-Code in den Rahmen halten.' });
+  const abbrechen = el('button', { class: 'zweit', type: 'button', text: 'Abbrechen' });
+  let bildWahl = null;
+  let datei = null;
+  if (PLATTFORM === 'pwa') {
+    datei = el('input', { type: 'file', accept: 'image/*', hidden: true, 'aria-hidden': 'true' });
+    bildWahl = el('button', { class: 'zweit', type: 'button', onclick: () => datei.click() }, ic('bild'), 'Foto oder Screenshot');
+    datei.addEventListener('change', async () => {
+      const f = datei.files?.[0];
+      datei.value = '';
+      if (!f) return;
+      try {
+        const r = qrAuswerten(await qrInDatei(f) || '');
+        if (r.uri) { treffer(r); d.close(); } else { hinweis.textContent = r.fehler; hinweis.className = 'fehlertext'; }
+      } catch { hinweis.textContent = 'Das Bild lässt sich nicht lesen.'; hinweis.className = 'fehlertext'; }
+    });
+  }
+  const d = el('dialog', { class: 'scanner', 'aria-label': 'QR-Code scannen' },
+    el('h3', { text: 'QR-Code scannen' }),
+    el('div', { class: 'sucher' }, video, el('i', { class: 'rahmen', 'aria-hidden': 'true' })),
+    hinweis,
+    el('div', { class: 'leiste' }, bildWahl, abbrechen), datei);
+  let strom = null;
+  let aus = false;
+  let zuletzt = 0;
+  const stopp = () => { aus = true; strom?.getTracks().forEach((t) => t.stop()); strom = null; video.srcObject = null; };
+  const weg = () => { if (document.hidden) d.close(); };
+  d.addEventListener('close', () => { stopp(); document.removeEventListener('visibilitychange', weg); d.remove(); });
+  document.addEventListener('visibilitychange', weg);
+  abbrechen.addEventListener('click', () => d.close());
+  document.body.append(d);
+  d.showModal();
+  (async () => {
+    if (!navigator.mediaDevices?.getUserMedia) { hinweis.textContent = 'Kamera ist hier nicht verfügbar.'; return; }
+    try {
+      strom = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } } });
+    } catch (e) {
+      hinweis.className = 'fehlertext';
+      hinweis.textContent = e?.name === 'NotAllowedError' ? 'Kamera nicht erlaubt. Bitte in den Einstellungen des Geräts für diese App freigeben.'
+        : e?.name === 'NotFoundError' ? 'Keine Kamera gefunden.' : 'Die Kamera lässt sich nicht starten.';
+      return;
+    }
+    if (aus) { strom.getTracks().forEach((t) => t.stop()); return; }
+    video.srcObject = strom;
+    try { await video.play(); } catch { /* startet mit dem nächsten Bild */ }
+    const jsQR = await qrDecoder();
+    const runde = () => {
+      if (aus) return;
+      if (video.readyState >= 2 && video.videoWidth) {
+        const t = qrInBild(jsQR, video, video.videoWidth, video.videoHeight, 720, 'dontInvert');
+        if (t) {
+          const r = qrAuswerten(t);
+          if (r.uri) { navigator.vibrate?.(60); treffer(r); d.close(); return; }
+          if (Date.now() - zuletzt > 1500) { hinweis.textContent = r.fehler; hinweis.className = 'fehlertext'; zuletzt = Date.now(); }
+        }
+      }
+      setTimeout(runde, 120);
+    };
+    runde();
+  })();
+}
+
 function codeFormular(fertig) {
   const uri = el('input', { placeholder: 'otpauth://totp/… (aus dem QR-Code)', 'aria-label': 'otpauth-Adresse', autocomplete: 'off', spellcheck: 'false' });
   const aussteller = el('input', { placeholder: 'Aussteller, z. B. GitHub', 'aria-label': 'Aussteller' });
   const name = el('input', { placeholder: 'Konto, z. B. …@example.com', 'aria-label': 'Konto' });
   const geheimnis = pwFeld({ placeholder: 'Schlüssel (Base32)', autocomplete: 'off', 'aria-label': 'Schlüssel (Base32)' });
   const knopf = el('button', { class: 'haupt', type: 'submit', text: 'Speichern' });
+  const uebernehmen = (r) => {
+    uri.value = r.uri;
+    aussteller.value = r.aussteller || '';
+    name.value = r.konto || '';
+    geheimnis.input.value = '';
+    meldung(`QR-Code erkannt${r.aussteller || r.konto ? `: ${[r.aussteller, r.konto].filter(Boolean).join(' · ')}` : ''}. Mit „Speichern“ übernehmen.`);
+    knopf.focus();
+  };
+  let scan = null;
+  if (APP) {
+    scan = el('button', { class: 'zweit scan', type: 'button', onclick: () => kameraScanner(uebernehmen) }, ic('kamera'), 'QR-Code scannen');
+  } else if (!VOLL) {
+    const k = el('button', { class: 'zweit scan', type: 'button', title: 'Liest den QR-Code im sichtbaren Teil der aktuellen Webseite' }, ic('qr'), 'QR-Code auf dieser Seite lesen');
+    k.addEventListener('click', () => tun(k, async () => {
+      const r = qrAuswerten(await qrVonSeite());
+      if (!r.uri) throw new Error(r.fehler);
+      uebernehmen(r);
+    }));
+    scan = k;
+  } else {
+    scan = el('p', { class: 'leise', text: 'Tipp: Im Fenster über das Erweiterungssymbol liest „QR-Code auf dieser Seite lesen“ den QR-Code direkt von der Webseite.' });
+  }
   return el('form', { class: 'karte', onsubmit: (ev) => { ev.preventDefault(); tun(knopf, async () => {
     await senden('code_neu', { eintrag: { uri: uri.value, aussteller: aussteller.value, name: name.value, geheimnis: geheimnis.input.value } });
     for (const f of [uri, aussteller, name, geheimnis.input]) f.value = '';
@@ -489,7 +637,8 @@ function codeFormular(fertig) {
     fertig();
   }); } },
   el('h3', { text: 'Code hinzufügen' }),
-  el('p', { class: 'leise', text: 'Entweder die otpauth://-Adresse einfügen oder Aussteller, Konto und Schlüssel eintippen.' }), uri, aussteller, name, geheimnis.feld, knopf);
+  scan,
+  el('p', { class: 'leise', text: 'Oder die otpauth://-Adresse einfügen bzw. Aussteller, Konto und Schlüssel eintippen.' }), uri, aussteller, name, geheimnis.feld, knopf);
 }
 
 // ── Verbindungen ──

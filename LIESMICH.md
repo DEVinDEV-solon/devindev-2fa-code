@@ -1,20 +1,21 @@
 # DEVinDEV Authenticator (Chrome-Erweiterung)
 
-Stand 24.11.2026 · Version 1.2.0 · Manifest V3, ohne Build-Schritt und ohne Fremdbibliotheken.
+Stand 26.11.2026 · Version 1.2.0 · Manifest V3, ohne Build-Schritt. Einzige Fremdbibliothek ist jsQR 1.4.0 (Apache-2.0, `lib/jsqr.js`) für den QR-Scanner.
 
 ## Was sie kann
 1. **Codes:** 2FA-Codes (TOTP nach RFC 6238) wie der Authenticator aus dem Chrome Web Store, der als Muster diente:
    - Codes per `otpauth://`-Adresse oder per Schlüssel eintragen
+   - **QR-Code lesen (seit 1.2.0):** im Popup „QR-Code auf dieser Seite lesen“ fotografiert den sichtbaren Teil des aktiven Tabs (Recht `activeTab`, gilt nur nach dem Klick auf das Symbol). Android und iPhone scannen mit der Kamera, das iPhone liest auch ein Foto oder einen Screenshot. Das Bild bleibt im Gerät; übernommen wird nur `otpauth://totp/`, der Inhalt fremder QR-Codes wird nicht angezeigt. Google-Sammelexporte (`otpauth-migration://`) und HOTP werden mit Hinweis abgelehnt.
    - Klick auf den Code kopiert ihn; kurz vor dem Wechsel steht der nächste Code darunter
    - Restzeit als Ring, Suche
    - **Bearbeiten:** Einträge ziehen oder mit ↑ ↓ sortieren, „A–Z sortieren“, umbenennen (Aussteller/Konto), löschen mit Rückfrage
    - Einträge mit gleichem Schlüssel werden als „doppelt“ markiert
 2. **Entsperren (seit 1.1.0):** Maske nach Vorbild „Authenticator-App“ (Überschrift, Hinweis, Passwortfeld mit Auge, „Bestätigen“).
    - Erster Start: Passwort festlegen (mit Wiederholung, Stärkeanzeige, Pflicht-Haken „Passwort vergessen = Daten weg“)
-   - **Passwortregeln (seit 1.2.0):** mindestens 12 Zeichen und mindestens drei Zeichenarten (groß, klein, Ziffer, Sonderzeichen) — oder 16 Zeichen Länge. Einfache Reihen (123456, qwertz, abcdef) und Allerweltswörter werden abgelehnt.
+   - **Passwortregeln (seit 1.1.1):** mindestens 12 Zeichen und mindestens drei Zeichenarten (groß, klein, Ziffer, Sonderzeichen) — oder 16 Zeichen Länge. Einfache Reihen (123456, qwertz, abcdef) und Allerweltswörter werden abgelehnt.
    - „Passwort vergessen?“ erklärt, dass es keine Hintertür gibt, und bietet nur „Alles löschen“ (Eingabe `LÖSCHEN`)
-   - Nach 3 Fehlversuchen wachsende Wartezeit (max. 60 s) — **seit 1.2.0 für alle Wege, auf denen ein Passwort geprüft wird** (Entsperren, Passwort ändern, Sicherung einspielen), und der Zähler liegt in `chrome.storage.local`, überlebt also einen Neustart von Chrome
-   - **Passwort ändern geht nur bei entsperrter Sitzung** (seit 1.2.0) — der gesperrte Zustand ist über diesen Weg nicht mehr angreifbar
+   - Nach 3 Fehlversuchen wachsende Wartezeit (max. 60 s) — **seit 1.1.1 für alle Wege, auf denen ein Passwort geprüft wird** (Entsperren, Passwort ändern, Sicherung einspielen), und der Zähler liegt in `chrome.storage.local`, überlebt also einen Neustart von Chrome
+   - **Passwort ändern geht nur bei entsperrter Sitzung** (seit 1.1.1) — der gesperrte Zustand ist über diesen Weg nicht mehr angreifbar
    - Unverschlüsselte Altdaten in `chrome.storage.local` werden beim Festlegen bzw. Entsperren verschlüsselt übernommen; Klartext wird erst nach dem Speichern des Tresors gelöscht, unlesbare Einträge bleiben unverändert liegen
 3. **Erscheinungsbild:** Hell / Dunkel / System (folgt `prefers-color-scheme`), Knopf in der Kopfleiste und unter Einstellungen; gespeichert als `thema` (nicht geheim).
 4. **Hilfe** über das ?-Symbol.
@@ -30,15 +31,15 @@ Stand 24.11.2026 · Version 1.2.0 · Manifest V3, ohne Build-Schritt und ohne Fr
    - verschlüsselte Sicherung herunterladen und einspielen (Export/Import)
    - alle Daten löschen
 
-Bewusst weggelassen: Entsperren per kurzer PIN (zu leicht zu erraten, Daten liegen lokal), Klartext-Export, Sync zwischen Geräten (dafür die verschlüsselte Sicherung), QR-Scanner.
+Bewusst weggelassen: Entsperren per kurzer PIN (zu leicht zu erraten, Daten liegen lokal), Klartext-Export, Sync zwischen Geräten (dafür die verschlüsselte Sicherung).
 
 ## Sicherheit
 - Alles liegt in einem **Tresor**: AES-256-GCM mit einem Schlüssel aus dem Hauptkennwort (PBKDF2-SHA-256, 600.000 Runden).
 - Entsperrt liegt nur der abgeleitete Schlüssel in `chrome.storage.session`, also im Arbeitsspeicher. Er ist nicht für Inhaltsskripte freigegeben und verschwindet beim Schließen von Chrome oder nach der eingestellten Zeit.
 - TOTP-Schlüssel und Tokens werden nur im Service Worker entschlüsselt. Popup und Seite sehen nur die fertigen Codes und den Zustand.
-- Keine Inhaltsskripte, kein Zugriff auf Webseiten. Zugriff auf Server gibt es nur für verlegerei.de; andere Server fragt Chrome beim Verbinden einzeln ab.
+- Keine Inhaltsskripte, kein Zugriff auf Webseiten. Einzige Ausnahme ist das Bildschirmfoto des aktiven Tabs, wenn im Popup „QR-Code auf dieser Seite lesen“ geklickt wird; es wird nur im Arbeitsspeicher ausgewertet. Zugriff auf Server gibt es nur für verlegerei.de; andere Server fragt Chrome beim Verbinden einzeln ab.
 - Ohne Hauptkennwort lässt sich nichts wiederherstellen. Eine Sicherung ist genauso verschlüsselt wie der Tresor.
-- Der Erweiterung fehlt ein QR-Scanner (Chrome unter Windows hat keinen eingebauten). Den Schlüssel bzw. die `otpauth://`-Adresse zeigt fast jede Seite neben dem QR-Code an.
+- QR-Codes liest jsQR (`lib/jsqr.js`, unverändert aus dem npm-Paket 1.4.0, nur als ES-Modul verpackt, ohne Netz- oder DOM-Zugriff). Chrome unter Windows und Safari haben keinen eingebauten `BarcodeDetector`.
 
 ## Einrichten
 1. `AUTHENTICATOR-START.bat` doppelklicken. Chrome öffnet `chrome://extensions`, der Explorer diesen Ordner.
@@ -75,14 +76,15 @@ Die Brücke hat einen **eigenen** Zugang, unabhängig von der Chrome-Erweiterung
 ## Dateien
 | Datei | Inhalt |
 |---|---|
-| `manifest.json` | Rechte: storage, identity, alarms, clipboardWrite; Host nur verlegerei.de |
+| `manifest.json` | Rechte: storage, identity, alarms, clipboardWrite, activeTab (QR-Code auf der Seite); Host nur verlegerei.de |
 | `background.js` | Service Worker: Tresor, Codes, Verbindungen, Token-Erneuerung (nur eine gleichzeitig) |
 | `lib/tresor.js` | Verschlüsselung, Sperre, Sicherung |
 | `lib/totp.js` | TOTP, Base32, `otpauth://` |
+| `lib/jsqr.js` | jsQR 1.4.0 (Apache-2.0), QR-Codes aus Bildpunkten lesen; wird erst beim Scannen geladen |
 | `lib/mcp.js` | Erkennung, Registrierung, Anmeldung, Erneuerung, Widerruf, MCP-Aufrufe (JSON und SSE) |
 | `ui.js`, `popup.html`, `app.html`, `style.css` | Oberfläche (Popup und volle Seite mit ↑-Knopf) |
 | `icons/` | aus `logo64.jpg` erzeugt (128 px hochgerechnet, für den Web Store ein schärferes Logo nehmen) |
-| `pruefung/` | Nur Entwicklung: Prüfstand mit `chrome.*`-Attrappe (36 automatische Prüfungen + Popup zum Durchklicken). Beim Packen für den Web Store weglassen. |
+| `pruefung/` | Nur Entwicklung: Prüfstand mit `chrome.*`-Attrappe (36 automatische Prüfungen + Popup zum Durchklicken). Beim Packen für den Web Store weglassen. `pruefung/qr-erzeugen.mjs` erzeugt Test-QR-Codes und prüft sie mit jsQR (`node pruefung/qr-erzeugen.mjs`). |
 
 ## Prüfstand
 Ohne Chrome-Erweiterung im normalen Browser prüfen (Server nur auf 127.0.0.1):
@@ -92,6 +94,8 @@ python -m http.server 8863 --bind 127.0.0.1 --directory "D:/zarbot/tenants/admin
 ```
 
 Dann `http://127.0.0.1:8863/pruefung/index.html` öffnen (`?seite=app` für die volle Seite) und „Automatische Prüfung“ klicken. Die Attrappe speichert im `localStorage` des Prüfstands, nie in Chrome.
+
+QR-Scanner Ende-zu-Ende (Chrome ohne Fenster, Test-Kamera, Wegwerfprofil; vorher Web-App und APK bauen): `node pruefung/qr-test.mjs`, mit `--live` läuft der Web-App-Teil gegen https://auth.verlegerei.de/.
 
 ## Eigenes Repo „DEVinDEV 2FA Code“
 Dieser Ordner wird zusätzlich als eigenes privates Repo veröffentlicht: https://github.com/DEVinDEV-solon/devindev-2fa-code (Startseite = `README.md` mit `.github/startseite.png`).

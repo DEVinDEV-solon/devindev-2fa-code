@@ -16,7 +16,7 @@ Der DEVinDEV Authenticator erzeugt die Sicherheitscodes für Ihre Anmeldungen (T
 
 ## Sicherheit
 - **Verschlüsselung:** AES-256-GCM. Den Schlüssel leitet PBKDF2 mit 600.000 Runden aus Ihrem Passwort ab; er wird nirgends gespeichert.
-- **Kein Server:** Es gibt weder Server noch Konto, und keine Daten verlassen das Gerät. Die Android-App hat keine Internet-Berechtigung.
+- **Kein Server:** Es gibt weder Server noch Konto, und keine Daten verlassen das Gerät. Die Android-App hat keine Internet-Berechtigung; ihr einziges Recht ist die Kamera für den QR-Scanner. QR-Bilder werden nur im Gerät ausgewertet.
 - **Automatische Sperre:** nach der eingestellten Zeit, beim Schließen und im Hintergrund. Auf Android sind Bildschirmfotos gesperrt, und kopierte Codes werden nach 60 Sekunden aus der Zwischenablage gelöscht.
 - **Keine Hintertür:** Wer das Passwort vergisst, verliert die Codes. Deshalb gibt es eine verschlüsselte Sicherungsdatei. Mit ihr ziehen Sie Ihre Codes zwischen allen drei Apps um.
 - **Signatur:** Die APK ist mit dem Release-Schlüssel von DEVinDEV signiert. SHA-256 des Zertifikats:
@@ -34,4 +34,4 @@ Der DEVinDEV Authenticator erzeugt die Sicherheitscodes für Ihre Anmeldungen (T
 
 Ausführlich: [LIESMICH.md](LIESMICH.md) · Sicherheitsprüfung: [SICHERHEITSPRUEFUNG-2026-11-24.md](SICHERHEITSPRUEFUNG-2026-11-24.md)
 
-Version 1.1.1 · DEVinDEV
+Version 1.2.0 · DEVinDEV

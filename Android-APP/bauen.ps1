@@ -5,8 +5,8 @@
 # Start deshalb ueber APK-BAUEN.bat (= zsec run devindev-android -- bauen.ps1). Nur zum Ausprobieren: -DebugSchluessel.
 param(
   [string]$Werkzeuge = 'D:\zarbot\werkzeuge\android-build',
-  [int]$VersionCode = 2,
-  [string]$VersionName = '1.1.1',
+  [int]$VersionCode = 3,
+  [string]$VersionName = '1.2.0',
   [string]$Schluesseldatei = 'D:\zsec\android\devindev-authenticator-release.p12',
   [switch]$DebugSchluessel
 )

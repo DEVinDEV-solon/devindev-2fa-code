@@ -1,6 +1,6 @@
 # DEVinDEV Authenticator für iPhone und iPad
 
-Version 1.1.1 · iOS/iPadOS 16.4 oder neuer empfohlen
+Version 1.2.0 · iOS/iPadOS 16.4 oder neuer empfohlen
 
 Für iPhone und iPad gibt es keine Datei zum Installieren. Der Authenticator ist dort eine **Web-App**: einmal in Safari öffnen, zum Home-Bildschirm hinzufügen, danach läuft er wie eine App, auch ohne Netz. Die Codes bleiben verschlüsselt auf dem Gerät, nichts geht an einen Server.
 
@@ -15,7 +15,8 @@ Adresse: **https://auth.verlegerei.de/**
 **Wichtig:** Der Safari-Tab und die App auf dem Home-Bildschirm haben **getrennte Speicher**. Codes, die im Safari-Tab angelegt werden, sieht die App nicht. Deshalb immer die App vom Home-Bildschirm benutzen.
 
 ## Codes eintragen
-- In der App auf **+** tippen, dann den Schlüssel oder die `otpauth://`-Adresse des Dienstes eingeben.
+- In der App auf **+** und dann **QR-Code scannen** tippen und die Kamera auf den QR-Code richten. Safari fragt beim ersten Mal nach der Kamera. Im Scanner geht auch **Foto oder Screenshot**.
+- Ohne Kamera: den Schlüssel oder die `otpauth://`-Adresse des Dienstes eingeben.
 - Codes von einem anderen Gerät mit DEVinDEV Authenticator übernehmen: dort Einstellungen → **Sicherung herunterladen**, die Datei per AirDrop, iCloud Drive oder Mail aufs iPhone bringen und in „Dateien“ ablegen, dann in der App Einstellungen → **Sicherung einspielen** und das Passwort der Sicherung eingeben.
 
 ## Sicherung

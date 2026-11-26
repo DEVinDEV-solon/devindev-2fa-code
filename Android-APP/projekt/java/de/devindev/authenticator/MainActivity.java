@@ -1,11 +1,13 @@
 package de.devindev.authenticator;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipDescription;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
@@ -18,6 +20,7 @@ import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
+import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -37,7 +40,8 @@ import java.util.Map;
  * DEVinDEV Authenticator fuer Android.
  * Zeigt die Oberflaeche der Chrome-Erweiterung (assets/www) in einem WebView unter
  * https://appassets.androidplatform.net/ an (sicherer Kontext fuer WebCrypto, kein Netz noetig).
- * Jede andere Adresse wird blockiert. Geheimnisse bleiben verschluesselt im privaten WebView-Speicher der App.
+ * Jede andere Adresse wird blockiert. Einziges Recht ist die Kamera fuer den QR-Scanner (Abfrage erst beim ersten Scan).
+ * Geheimnisse bleiben verschluesselt im privaten WebView-Speicher der App.
  */
 public class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
@@ -48,6 +52,7 @@ public class MainActivity extends Activity {
     private static final long ZWISCHENABLAGE_LEEREN_MS = 60_000;
     private static final int WAHL_DATEI = 1;
     private static final int SPEICHERN = 2;
+    private static final int KAMERA = 3;
     private static final String CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
             + "img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'";
 
@@ -55,6 +60,8 @@ public class MainActivity extends Activity {
     private long imHintergrundSeit = 0;
     private ValueCallback<Uri[]> dateiRueckruf;
     private String zuSpeichern;
+    /** Kamerawunsch der Seite, der auf die Antwort zur Android-Berechtigung wartet. */
+    private PermissionRequest kameraAnfrage;
     private final Handler haupt = new Handler(Looper.getMainLooper());
 
     @Override
@@ -74,7 +81,7 @@ public class MainActivity extends Activity {
         s.setGeolocationEnabled(false);
         s.setJavaScriptCanOpenWindowsAutomatically(false);
         s.setSupportMultipleWindows(false);
-        s.setMediaPlaybackRequiresUserGesture(true);
+        s.setMediaPlaybackRequiresUserGesture(false); // Kamerabild des QR-Scanners (stumm, nur eigene Seiten)
         s.setSafeBrowsingEnabled(false); // kein Netzzugriff vorhanden, nur eigene Inhalte
         s.setCacheMode(WebSettings.LOAD_NO_CACHE);
         WebView.setWebContentsDebuggingEnabled(false);
@@ -107,6 +114,36 @@ public class MainActivity extends Activity {
                     return false;
                 }
                 return true;
+            }
+
+            /** QR-Scanner: nur die eigene Seite bekommt nur die Kamera (kein Mikrofon), erst nach Zustimmung in Android. */
+            @Override
+            public void onPermissionRequest(PermissionRequest anfrage) {
+                haupt.post(() -> {
+                    Uri herkunft = anfrage.getOrigin();
+                    boolean erlaubt = herkunft != null && "https".equals(herkunft.getScheme()) && HOST.equals(herkunft.getHost());
+                    for (String r : anfrage.getResources()) {
+                        if (!PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(r)) erlaubt = false;
+                    }
+                    if (!erlaubt) {
+                        anfrage.deny();
+                        return;
+                    }
+                    if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+                        anfrage.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
+                        return;
+                    }
+                    if (kameraAnfrage != null) kameraAnfrage.deny();
+                    kameraAnfrage = anfrage;
+                    requestPermissions(new String[]{Manifest.permission.CAMERA}, KAMERA);
+                });
+            }
+
+            @Override
+            public void onPermissionRequestCanceled(PermissionRequest anfrage) {
+                haupt.post(() -> {
+                    if (anfrage == kameraAnfrage) kameraAnfrage = null;
+                });
             }
         });
         web.addJavascriptInterface(new Bruecke(), "DEVinDEVAndroid");
@@ -205,6 +242,20 @@ public class MainActivity extends Activity {
         }
     }
 
+    @Override
+    public void onRequestPermissionsResult(int anfrage, String[] rechte, int[] ergebnisse) {
+        super.onRequestPermissionsResult(anfrage, rechte, ergebnisse);
+        if (anfrage != KAMERA) return;
+        PermissionRequest a = kameraAnfrage;
+        kameraAnfrage = null;
+        if (a == null) return;
+        if (ergebnisse.length > 0 && ergebnisse[0] == PackageManager.PERMISSION_GRANTED) {
+            a.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
+        } else {
+            a.deny();
+        }
+    }
+
     private void meldung(String text, boolean ok) {
         if (web == null) return;
         String js = "window.__meldung && window.__meldung(" + jsText(text) + "," + (ok ? "'ok'" : "'fehler'") + ")";
@@ -268,7 +319,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String version() {
-            return "1.1.0";
+            return "1.2.0";
         }
     }
 }

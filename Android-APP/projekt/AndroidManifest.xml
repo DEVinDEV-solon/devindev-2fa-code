@@ -1,8 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- DEVinDEV Authenticator fuer Android: WebView-Huelle um die Oberflaeche der Chrome-Erweiterung.
-     Keine Rechte (auch kein INTERNET), kein Backup, keine Bildschirmfotos (FLAG_SECURE im Code). -->
+     Einziges Recht: CAMERA fuer den QR-Scanner (Abfrage erst beim ersten Scan; das Bild bleibt im Geraet).
+     Kein INTERNET, kein Backup, keine Bildschirmfotos (FLAG_SECURE im Code). -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="de.devindev.authenticator">
+
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
 
     <application
         android:label="DEVinDEV Auth"

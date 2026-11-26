@@ -165,3 +165,12 @@ dialog ul { margin: 0 0 10px; padding-left: 18px; }
 dialog li { margin-bottom: 4px; }
 dialog .leiste { justify-content: flex-end; margin-top: 12px; }
 dialog.hilfe { width: min(380px, calc(100vw - 24px)); max-height: calc(100vh - 30px); }
+
+/* QR-Code scannen */
+.scan { justify-self: start; display: inline-flex; align-items: center; gap: 7px; }
+dialog.scanner { width: min(420px, calc(100vw - 16px)); padding: 14px; }
+.sucher { position: relative; aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: #000; margin: 6px 0 10px; }
+.sucher video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sucher .rahmen { position: absolute; inset: 14%; border: 3px solid #fff; border-radius: 14px; box-shadow: 0 0 0 999px #0007; pointer-events: none; }
+dialog.scanner .leiste { justify-content: space-between; gap: 8px; }
+dialog.scanner .leiste .zweit { display: inline-flex; align-items: center; gap: 7px; }

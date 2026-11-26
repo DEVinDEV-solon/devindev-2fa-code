@@ -1,6 +1,6 @@
 # DEVinDEV Authenticator auf dem iPhone/iPad (Web-App)
 
-Stand 24.11.2026 · Version 1.1.1 · iOS/iPadOS 16.4 oder neuer empfohlen
+Stand 26.11.2026 · Version 1.2.0 · iOS/iPadOS 16.4 oder neuer empfohlen
 
 Für das iPhone gibt es den Authenticator als **Web-App (PWA)**: Sie läuft nach dem Hinzufügen zum Home-Bildschirm wie eine App, auch ohne Netz. Eine echte App-Store-App bräuchte einen Mac mit Xcode und ein Apple-Entwicklerkonto.
 
@@ -26,7 +26,7 @@ Oder: verlegerei.de → Mein Konto → Konto & Kennwort → Zeile **„Zweiter F
   1. Ganze Seite → Einstellungen → **Sicherung herunterladen**.
   2. Die Datei per AirDrop, iCloud Drive oder Mail aufs iPhone bringen und in „Dateien“ ablegen.
   3. In der App: Einstellungen → **Sicherung einspielen** → Datei wählen → Passwort der Sicherung eingeben.
-- **Neu eintragen:** in der App auf **+** tippen, dann `otpauth://`-Adresse oder Schlüssel eingeben.
+- **Neu eintragen:** in der App auf **+** tippen, dann **QR-Code scannen** (Kamera, oder im Scanner „Foto oder Screenshot“) oder `otpauth://`-Adresse bzw. Schlüssel eingeben.
 
 ## Sicherung
 - Einstellungen → **Sicherung herunterladen** öffnet das Teilen-Menü. Dort **„In Dateien sichern“** wählen.
