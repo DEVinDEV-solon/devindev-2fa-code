@@ -1,6 +1,6 @@
 # DEVinDEV Authenticator auf dem iPhone/iPad (Web-App)
 
-Stand 26.11.2026 · Version 1.2.1 · iOS/iPadOS 16.4 oder neuer empfohlen
+Stand 26.11.2026 · Version 1.2.2 · iOS/iPadOS 16.4 oder neuer empfohlen
 
 Für das iPhone gibt es den Authenticator als **Web-App (PWA)**: Sie läuft nach dem Hinzufügen zum Home-Bildschirm wie eine App, auch ohne Netz. Eine echte App-Store-App bräuchte einen Mac mit Xcode und ein Apple-Entwicklerkonto.
 

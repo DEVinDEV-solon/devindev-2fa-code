@@ -17,8 +17,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const geraet = ios ? 'iphone' : android ? 'android' : 'chrome';
   const NAMEN = { chrome: 'Computer', android: 'Android', iphone: 'iPhone/iPad' };
   const CTA = {
-    chrome: { text: 'Für Chrome herunterladen', href: 'download/DEVinDEV-Authenticator-Chrome-1.2.1.zip', laden: true },
-    android: { text: 'Für Android herunterladen', href: 'download/DEVinDEV-Authenticator-Android-1.2.1.apk', laden: true },
+    chrome: { text: 'Für Chrome herunterladen', href: 'download/DEVinDEV-Authenticator-Chrome-1.2.2.zip', laden: true },
+    android: { text: 'Für Android herunterladen', href: 'download/DEVinDEV-Authenticator-Android-1.2.2.apk', laden: true },
     iphone: { text: 'Web-App für iPhone öffnen', href: '/', laden: false },
   };
   const tabs = $$('[role="tab"]');

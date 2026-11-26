@@ -220,7 +220,7 @@ function festlegenAnsicht(ziel, z) {
     ev.preventDefault();
     fehler.textContent = '';
     let problem = '';
-    if (a.input.value.length < min) problem = `Das Passwort braucht mindestens ${min} Zeichen.`;
+    if (a.input.value.length < min) problem = `Das Passwort braucht mindestens ${min} Zeichen. Vom alten Gerät umziehen? Dann unten „Sicherung einspielen“, dort gilt das bisherige Passwort weiter.`;
     else if (a.input.value !== b.input.value) problem = 'Die Passwörter stimmen nicht überein.';
     else if (!verstanden.checked) problem = 'Bitte bestätigen Sie den Hinweis zum vergessenen Passwort.';
     if (problem) { fehler.textContent = problem; wackeln(form); return; }
@@ -242,7 +242,8 @@ function festlegenAnsicht(ziel, z) {
     el('p', { class: 'hinweis', text: 'Mit diesem Passwort werden Ihre Authentifizierungscodes verschlüsselt und später freigeschaltet.' }),
     z.altbestand ? el('p', { class: 'leise', text: z.altbestand === 1 ? '1 vorhandener Eintrag wird dabei verschlüsselt übernommen.' : `${z.altbestand} vorhandene Einträge werden dabei verschlüsselt übernommen.` }) : null,
     form,
-    el('p', { class: 'leise link' }, 'Schon eine Sicherung? ', el('a', { href: '#', text: 'Sicherung einspielen', onclick: (ev) => { ev.preventDefault(); sicherungOeffnen(); } }))));
+    el('p', { class: 'leise link' }, 'Schon eine Sicherung, z. B. vom alten Gerät oder einer anderen App? Dann hier kein neues Passwort festlegen, sondern:'),
+    el('button', { class: 'zweit', type: 'button', text: 'Sicherung einspielen', onclick: sicherungOeffnen })));
   a.input.focus();
 }
 
@@ -281,7 +282,12 @@ function entsperrenAnsicht(ziel) {
 function adresseMerken(reiterName) { try { history.replaceState(null, '', `#${reiterName}`); } catch { /* z. B. im Prüfstand (srcdoc) */ } }
 
 function sicherungOeffnen() {
-  if (VOLL) { adresseMerken('einstellungen'); $('#inhalt').append(wiederherstellenKarte()); }
+  if (VOLL) {
+    adresseMerken('einstellungen');
+    let k = $('#inhalt .wiederherstellen');
+    if (!k) { k = wiederherstellenKarte(); $('#inhalt').append(k); }
+    k.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
   else chrome.tabs.create({ url: 'app.html#einstellungen' });
 }
 
@@ -791,7 +797,7 @@ function wiederherstellenKarte() {
   const datei = el('input', { type: 'file', accept: '.json,application/json', 'aria-label': 'Sicherungsdatei' });
   const kw = pwFeld({ autocomplete: 'off', placeholder: 'Passwort der Sicherung', 'aria-label': 'Passwort der Sicherung' });
   const knopf = el('button', { class: 'zweit gefahr', type: 'submit', text: 'Einspielen' });
-  return el('form', { class: 'karte', onsubmit: (ev) => { ev.preventDefault(); tun(knopf, async () => {
+  return el('form', { class: 'karte wiederherstellen', onsubmit: (ev) => { ev.preventDefault(); tun(knopf, async () => {
     const f = datei.files?.[0];
     if (!f) throw new Error('Bitte eine Sicherungsdatei wählen.');
     if (f.size > 5e6) throw new Error('Datei zu groß.');
@@ -799,9 +805,13 @@ function wiederherstellenKarte() {
     try { d = JSON.parse(await f.text()); } catch { throw new Error('Datei ist kein JSON.'); }
     if (!(await frage('Die Sicherung ersetzt alle aktuellen Codes und Verbindungen. Danach gilt das Passwort der Sicherung.', { titel: 'Sicherung einspielen', ja: 'Einspielen', gefahr: true }))) return;
     await senden('wiederherstellen', { datei: d, kennwort: kw.input.value });
-    meldung('Sicherung eingespielt.');
-    start();
-  }); } }, el('h3', { text: 'Sicherung einspielen (Import)' }), datei, kw.feld, el('div', { class: 'leiste' }, knopf));
+    aktuellerReiter = 'codes';
+    if (VOLL) adresseMerken('codes');
+    await start();
+    meldung('Sicherung eingespielt. Es gilt das Passwort der Sicherung.');
+  }); } }, el('h3', { text: 'Sicherung einspielen (Import)' }),
+  el('p', { class: 'leise', text: 'Datei wählen und das Passwort eingeben, mit dem die Sicherung erstellt wurde. Es gilt danach weiter, auch ein älteres mit 10 Zeichen.' }),
+  datei, kw.feld, el('div', { class: 'leiste' }, knopf));
 }
 
 async function sperrenJetzt() {

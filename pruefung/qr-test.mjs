@@ -66,6 +66,18 @@ function y4m(text, w = 640, h = 480) {
   return Buffer.concat([Buffer.from(`YUV4MPEG2 W${w} H${h} F10:1 Ip A1:1 C420jpeg\n`), bild, bild]);
 }
 const KAMERA = path.join(tmp, 'kamera.y4m');
+const ALT_PW = 'Kurz2026xy'; // 10 Zeichen: unter 1.1.0 erlaubt, heute zu kurz für ein neues Passwort
+async function alteSicherung() {
+  const salz = crypto.randomBytes(16), iv = crypto.randomBytes(12);
+  const basis = await crypto.webcrypto.subtle.importKey('raw', new TextEncoder().encode(ALT_PW), 'PBKDF2', false, ['deriveBits']);
+  const roh = await crypto.webcrypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: salz, iterations: 600000 }, basis, 256);
+  const k = await crypto.webcrypto.subtle.importKey('raw', roh, 'AES-GCM', false, ['encrypt']);
+  const inhalt = { v: 1, codes: [{ id: crypto.randomUUID(), name: 'alt@example.com', aussteller: 'Alt-Dienst', geheimnis: schluessel(), stellen: 6, periode: 30, algorithmus: 'SHA1', angelegt: '2026-11-24T08:00:00.000Z' }], verbindungen: [], einstellungen: { sperreMinuten: 15 } };
+  const c = await crypto.webcrypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, new TextEncoder().encode(JSON.stringify(inhalt)));
+  const datei = { art: 'devindev-authenticator-sicherung', v: 1, erstellt: '2026-11-24T08:00:00.000Z', tresor: { v: 1, salz: salz.toString('base64'), runden: 600000, iv: iv.toString('base64'), daten: Buffer.from(c).toString('base64') } };
+  fs.writeFileSync(path.join(tmp, 'alt-sicherung.json'), JSON.stringify(datei));
+}
+await alteSicherung();
 fs.writeFileSync(KAMERA, y4m(URI_KAMERA));
 const FOTOS = { fremd: FREMD, migration: MIGRATION, gueltig: URI_FOTO };
 for (const [n, t] of Object.entries(FOTOS)) fs.writeFileSync(path.join(tmp, `${n}.png`), qrPng(t, 10));
@@ -255,7 +267,7 @@ try {
   const vorher = (await senden('Target.getTargets')).targetInfos.map((t) => t.targetId);
   await upd.js(`[...document.querySelectorAll('#update button')].find((b) => b.textContent === 'Herunterladen').click(); await warte(800);`);
   const neuTab = (await senden('Target.getTargets')).targetInfos.find((t) => !vorher.includes(t.targetId) && t.type === 'page');
-  pruefe('Chrome: „Herunterladen“ öffnet die Download-Seite mit Version', neuTab?.url === 'https://auth.verlegerei.de/share/?chrome=1.2.1#chrome', neuTab?.url);
+  pruefe('Chrome: „Herunterladen“ öffnet die Download-Seite mit Version', neuTab?.url === 'https://auth.verlegerei.de/share/?chrome=1.2.2#chrome', neuTab?.url);
   if (neuTab) await senden('Target.closeTarget', { targetId: neuTab.targetId });
   const n1 = upd.abfragen.n;
   await upd.js(`document.querySelector('#update button[aria-label="Hinweis ausblenden"]').click(); await warte(200);`);
@@ -263,12 +275,12 @@ try {
   await warte(1200);
   r = await upd.js(`await bis(() => document.querySelector('#inhalt')?.childElementCount); await warte(500); return { leiste: !!document.querySelector('#update') };`);
   pruefe('Chrome: ausgeblendet bleibt aus, keine neue Abfrage am selben Tag', !r.leiste && upd.abfragen.n === n1, JSON.stringify({ ...r, n: upd.abfragen.n, n1 }));
-  antwort = '{"chrome":"1.2.1","android":"1.2.1"}';
+  antwort = '{"chrome":"1.2.2","android":"1.2.2"}';
   r = await upd.js(`document.querySelector('#reiter button[data-reiter=einstellungen]').click();
     const k = await bis(() => [...document.querySelectorAll('.karte')].find((x) => x.querySelector('h3')?.textContent === 'Updates'));
     const text = k.querySelector('p').textContent; k.querySelector('button').click();
     await bis(() => /aktuell/.test(meldung())); return { text, m: meldung(), leiste: !!document.querySelector('#update') };`);
-  pruefe('Chrome: Karte „Updates“ mit installierter Version, „Jetzt prüfen“ → aktuell', /Installiert: Version 1\.2\.1/.test(r.text) && /Version 1\.2\.1 ist aktuell/.test(r.m) && !r.leiste, JSON.stringify(r));
+  pruefe('Chrome: Karte „Updates“ mit installierter Version, „Jetzt prüfen“ → aktuell', /Installiert: Version 1\.2\.2/.test(r.text) && /Version 1\.2\.2 ist aktuell/.test(r.m) && !r.leiste, JSON.stringify(r));
   antwort = '<html>kaputt';
   r = await upd.js(`const k = [...document.querySelectorAll('.karte')].find((x) => x.querySelector('h3')?.textContent === 'Updates');
     k.querySelector('button').click(); await bis(() => /fehler/.test(meldung())); return meldung();`);
@@ -341,7 +353,7 @@ try {
       const text = k.querySelector('p').textContent; k.querySelector('button').click();
       const m = await bis(() => meldung()); const l = await bis(() => document.querySelector('#update'), 20000);
       return { text, m, leiste: l.textContent };`);
-    pruefe('Web-App: „Jetzt prüfen“ lädt die neue Version, Hinweis „Neu laden“', /Version 1\.2\.1/.test(r.text) && /Neue Version wird geladen/.test(r.m) && /neue Version ist geladen/.test(r.leiste), JSON.stringify(r));
+    pruefe('Web-App: „Jetzt prüfen“ lädt die neue Version, Hinweis „Neu laden“', /Version 1\.2\.2/.test(r.text) && /Neue Version wird geladen/.test(r.m) && /neue Version ist geladen/.test(r.leiste), JSON.stringify(r));
     r = await pwa.js(`const k = [...document.querySelectorAll('.karte')].find((x) => x.querySelector('h3')?.textContent === 'Updates');
       k.querySelector('button').click(); return await bis(() => /aktuell/.test(meldung()) && meldung(), 15000);`);
     pruefe('Web-App: danach „Jetzt prüfen“ → aktuell', /ist aktuell/.test(r), r);
@@ -350,7 +362,7 @@ try {
 
   // ── 3. Android-Oberfläche ──
   console.log('Android-Oberfläche');
-  const NATIV = `window.DEVinDEVAndroid = { version: () => '1.2.1', updateSeite: () => { window.__updateSeite = (window.__updateSeite || 0) + 1; }, kopieren: () => {}, speichern: () => {} };`;
+  const NATIV = `window.DEVinDEVAndroid = { version: () => '1.2.2', updateSeite: () => { window.__updateSeite = (window.__updateSeite || 0) + 1; }, kopieren: () => {}, speichern: () => {} };`;
   const and = await seite(`http://localhost:${PORT}/Android-APP/build/assets/www/index.html`, { w: 390, h: 844, mobil: true, vorher: KAMERA_SPION + NATIV });
   await and.js(ANMELDEN);
   r = await and.js(`knopf('QR-Code scannen').click(); await bis(() => document.querySelector('dialog.scanner[open]'));
@@ -363,17 +375,50 @@ try {
     const k = await bis(() => [...document.querySelectorAll('.karte')].find((x) => x.querySelector('h3')?.textContent === 'Updates'));
     const b = k.querySelector('button'); const text = k.querySelector('p').textContent; b.click(); await warte(200);
     return { text, knopf: b.textContent, auf: window.__updateSeite || 0 };`);
-  pruefe('Android: Karte „Updates“, Knopf öffnet die Download-Seite (nativ)', /Installiert: Version 1\.2\.1/.test(r.text) && r.knopf === 'Download-Seite öffnen' && r.auf === 1, JSON.stringify(r));
+  pruefe('Android: Karte „Updates“, Knopf öffnet die Download-Seite (nativ)', /Installiert: Version 1\.2\.2/.test(r.text) && r.knopf === 'Download-Seite öffnen' && r.auf === 1, JSON.stringify(r));
+  // Neu installiert (leerer Speicher): Sicherung aus 1.1.0 mit 10-Zeichen-Passwort über den Link auf dem Festlegen-Bildschirm einspielen
+  const altPruefen = async () => {
+    await and.js(`localStorage.clear(); sessionStorage.clear();`);
+    await and.s('Page.reload');
+    await warte(800);
+    await and.js(`await bis(() => document.querySelector('.schloss h2')?.textContent === 'Passwort festlegen');
+      // erst der typische Fehlgriff: altes 10-Zeichen-Passwort als neues festlegen → Hinweis auf die Sicherung
+      const f = document.querySelectorAll('.schloss input[type=password]'); setze(f[0], ${JSON.stringify(ALT_PW)}); setze(f[1], ${JSON.stringify(ALT_PW)});
+      document.querySelector('.schloss button[type=submit]').click(); await warte(200);
+      window.__hinweis = document.querySelector('.schloss .fehlertext').textContent;
+      knopf('Sicherung einspielen').click();
+      await bis(() => document.querySelector('input[aria-label="Sicherungsdatei"]'));`);
+    const { root } = await and.s('DOM.getDocument', { depth: -1, pierce: true });
+    const { nodeId } = await and.s('DOM.querySelector', { nodeId: root.nodeId, selector: 'input[aria-label="Sicherungsdatei"]' });
+    await and.s('DOM.setFileInputFiles', { nodeId, files: [path.join(tmp, 'alt-sicherung.json')] });
+    return and.js(`setze(document.querySelector('input[aria-label="Passwort der Sicherung"]'), ${JSON.stringify(ALT_PW)});
+      knopf('Einspielen').click();
+      const d = await bis(() => document.querySelector('dialog[open]'), 5000);
+      [...d.querySelectorAll('button')].find((b) => b.textContent === 'Einspielen').click();
+      await bis(() => [...document.querySelectorAll('ul.codes .wer strong')].some((e) => e.textContent.includes('Alt-Dienst')) || /fehler/.test(meldung()), 60000);
+      return { codes: [...document.querySelectorAll('ul.codes .wer strong')].map((e) => e.textContent), m: meldung(), hinweis: window.__hinweis };`);
+  };
+  const alt = await altPruefen();
+  pruefe('Android: zu kurzes neues Passwort → Hinweis auf „Sicherung einspielen“', /Sicherung einspielen/.test(alt.hinweis || ''), alt.hinweis);
+  pruefe('Android: Sicherung aus 1.1.0 (10-Zeichen-Passwort) eingespielt, danach direkt die Codes', alt.codes.some((c) => c.includes('Alt-Dienst')) && /eingespielt/.test(alt.m), JSON.stringify(alt));
+  r = await and.js(`document.querySelector('#sperren').click(); const p = await bis(() => document.querySelector('.schloss input[type=password]'));
+    setze(p, ${JSON.stringify(ALT_PW)}); document.querySelector('.schloss button[type=submit]').click();
+    await bis(() => !document.querySelector('#reiter').hidden || document.querySelector('.schloss .fehlertext')?.textContent, 60000);
+    return { offen: !document.querySelector('#reiter').hidden, f: document.querySelector('.schloss .fehlertext')?.textContent || '' };`);
+  pruefe('Android: danach mit dem alten 10-Zeichen-Passwort entsperrbar', r.offen, JSON.stringify(r));
   await and.zu();
 
   // ── Share-Seite: Rückmeldung zur Version ──
   console.log('Share-Seite');
-  for (const [abfrage, muster, klasse] of [['?android=1.1.1#android', /hat Version 1\.1\.1\. Neu ist Version 1\.2\.1/, true], ['?android=1.2.1#android', /ist aktuell \(Version 1\.2\.1\)/, false],
+  for (const [abfrage, muster, klasse] of [['?android=1.1.1#android', /hat Version 1\.1\.1\. Neu ist Version 1\.2\.2/, true], ['?android=1.2.2#android', /ist aktuell \(Version 1\.2\.2\)/, false],
     ['?chrome=1.1.1#chrome', /Chrome-Erweiterung hat Version 1\.1\.1/, true], ['?android=<b>x</b>', null, false]]) {
     const { targetId: st } = await senden('Target.createTarget', { url: `http://127.0.0.1:${PORT}/Share-Webseite/fertig/index.html${abfrage}` });
     const { sessionId: ss } = await senden('Target.attachToTarget', { targetId: st, flatten: true });
-    await warte(1200);
-    const e = (await senden('Runtime.evaluate', { expression: `(() => { const p = document.querySelector('[data-update-stand]'); return { text: p.textContent, sichtbar: !p.hidden, neu: p.classList.contains('neu'), b: document.querySelectorAll('[data-update-stand] *').length }; })()`, returnByValue: true }, ss)).result.value;
+    let e;
+    for (let i = 0; i < 50 && !e; i++) {
+      await warte(200);
+      e = (await senden('Runtime.evaluate', { expression: `(() => { const p = document.querySelector('[data-update-stand]'); if (!p || document.readyState !== 'complete') return undefined; return { text: p.textContent, sichtbar: !p.hidden, neu: p.classList.contains('neu'), b: document.querySelectorAll('[data-update-stand] *').length }; })()`, returnByValue: true }, ss)).result?.value;
+    }
     pruefe(`Share-Seite ${abfrage}`, muster ? e.sichtbar && muster.test(e.text) && e.neu === klasse && e.b === 0 : !e.sichtbar, JSON.stringify(e));
     await senden('Target.closeTarget', { targetId: st });
   }

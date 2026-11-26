@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "DEVinDEV Authenticator",
   "short_name": "DEVinDEV Auth",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "2FA-Codes (TOTP) und Anmeldung an MCP-Servern (OAuth 2.1 mit PKCE), z. B. am Verlags-MCP der Verlegerei. Alles lokal und verschlüsselt.",
   "minimum_chrome_version": "116",
   "permissions": ["storage", "identity", "alarms", "clipboardWrite", "activeTab"],

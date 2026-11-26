@@ -1,6 +1,6 @@
 # DEVinDEV Authenticator für Android
 
-Version 1.2.1 · Android 8.0 oder neuer · Datei `DEVinDEV-Authenticator-Android-1.2.1.apk`
+Version 1.2.2 · Android 8.0 oder neuer · Datei `DEVinDEV-Authenticator-Android-1.2.2.apk`
 
 Die App erzeugt 2FA-Codes (TOTP) wie Google Authenticator. Sie hat **keine Internet-Berechtigung**; alles bleibt verschlüsselt auf dem Handy. Einziges Recht ist die **Kamera** für den QR-Scanner, abgefragt erst beim ersten Scan.
 
@@ -12,7 +12,7 @@ Die App erzeugt 2FA-Codes (TOTP) wie Google Authenticator. Sie hat **keine Inter
 5. Danach die Erlaubnis für „Unbekannte Apps“ wieder **ausschalten**.
 6. **„DEVinDEV Auth“** öffnen und ein Passwort festlegen.
 
-> **Schon Version 1.1.0 installiert?** Android nimmt die neue Version nicht als Update an („App nicht installiert“), weil 1.1.0 anders signiert war. Dann: in der alten App Einstellungen → **Sicherung herunterladen**, alte App deinstallieren, die neue Version installieren, Sicherung einspielen.
+> **Schon Version 1.1.0 installiert?** Android nimmt die neue Version nicht als Update an („App nicht installiert“), weil 1.1.0 anders signiert war. Dann: in der alten App Einstellungen → **Sicherung herunterladen**, alte App deinstallieren, die neue Version installieren und auf dem ersten Bildschirm **Sicherung einspielen** wählen, mit dem alten Passwort (die 12-Zeichen-Regel gilt nur für neue Passwörter).
 
 ## Codes eintragen
 - In der App auf **+** und dann **QR-Code scannen** tippen und die Kamera auf den QR-Code des Dienstes richten. Beim ersten Mal fragt Android nach der Kamera.
@@ -32,4 +32,4 @@ Die App hat kein Internet und prüft deshalb nicht selbst: Einstellungen → **U
 Die APK ist mit dem Release-Schlüssel von DEVinDEV signiert. SHA-256 des Zertifikats:
 `40:39:87:41:B9:AD:6F:CB:3A:27:36:06:80:6A:BE:CC:E7:4A:AB:BE:85:F0:54:68:4D:95:5F:75:3C:48:99:8C`
 
-Prüfen mit den Android-Build-Tools: `apksigner verify --print-certs DEVinDEV-Authenticator-Android-1.2.1.apk`
+Prüfen mit den Android-Build-Tools: `apksigner verify --print-certs DEVinDEV-Authenticator-Android-1.2.2.apk`

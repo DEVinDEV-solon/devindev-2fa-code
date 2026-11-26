@@ -1,6 +1,6 @@
 # DEVinDEV Authenticator für iPhone und iPad
 
-Version 1.2.1 · iOS/iPadOS 16.4 oder neuer empfohlen
+Version 1.2.2 · iOS/iPadOS 16.4 oder neuer empfohlen
 
 Für iPhone und iPad gibt es keine Datei zum Installieren. Der Authenticator ist dort eine **Web-App**: einmal in Safari öffnen, zum Home-Bildschirm hinzufügen, danach läuft er wie eine App, auch ohne Netz. Die Codes bleiben verschlüsselt auf dem Gerät, nichts geht an einen Server.
 

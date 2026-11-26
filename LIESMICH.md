@@ -1,6 +1,6 @@
 # DEVinDEV Authenticator (Chrome-Erweiterung)
 
-Stand 26.11.2026 · Version 1.2.1 · Manifest V3, ohne Build-Schritt. Einzige Fremdbibliothek ist jsQR 1.4.0 (Apache-2.0, `lib/jsqr.js`) für den QR-Scanner.
+Stand 26.11.2026 · Version 1.2.2 · Manifest V3, ohne Build-Schritt. Einzige Fremdbibliothek ist jsQR 1.4.0 (Apache-2.0, `lib/jsqr.js`) für den QR-Scanner.
 
 ## Was sie kann
 1. **Codes:** 2FA-Codes (TOTP nach RFC 6238) wie der Authenticator aus dem Chrome Web Store, der als Muster diente:
